@@ -1,10 +1,25 @@
 import type { Metadata } from 'next';
+import { Kaushan_Script, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from '@/components/CartContext';
 
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-plus-jakarta',
+  display: 'swap'
+});
+
+const kaushanScript = Kaushan_Script({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-kaushan',
+  display: 'swap'
+});
+
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
-  'https://restaurantlagratitude.com';
+  'https://restaurant-la-gratitude.vercel.app';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -79,7 +94,7 @@ const restaurantJsonLd = {
     'Une cuisine savoureuse, un service de qualité à Zagtouli, route de Bobo, Ouagadougou, Burkina Faso.',
   image: `${SITE_URL}/images/logo_gratitude.jpg`,
   telephone: '+22602809906',
-  priceRange: '1000 FCFA - 6500 FCFA',
+  priceRange: '300 FCFA - 6000 FCFA',
   servesCuisine: ['Cuisine Burkinabè', 'Africaine', 'Grillades', 'Pizzas', 'Soupes'],
   address: {
     '@type': 'PostalAddress',
@@ -116,7 +131,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr">
+    <html lang="fr" className={`${plusJakartaSans.variable} ${kaushanScript.variable}`}>
       <head>
         <script
           type="application/ld+json"

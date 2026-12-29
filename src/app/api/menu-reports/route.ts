@@ -58,7 +58,7 @@ export async function GET(request: Request) {
       `;
       if (existingToday.length === 0) {
         const activeRows = (await sql`
-          SELECT id, name, category, price, stock_status, is_available_today
+          SELECT id, name, category, daily_section, price, stock_status, is_available_today
           FROM dishes
           WHERE availability_mode = 'daily' AND is_available_today = true
           ORDER BY display_order ASC, id ASC
@@ -155,6 +155,9 @@ export async function POST(request: Request) {
       id: Number(item?.id) || 0,
       name: sanitizeText(item?.name, 160) || 'Plat',
       category: sanitizeText(item?.category, 60) || 'Plats',
+      daily_section: ['riz', 'soupes', 'traditionnels', 'grillades', 'boissons', 'autres'].includes(item?.daily_section)
+        ? item.daily_section
+        : null,
       price: Math.max(0, Math.round(Number(item?.price) || 0)),
       stock_status: ['available', 'low', 'soldout'].includes(item?.stock_status)
         ? item.stock_status

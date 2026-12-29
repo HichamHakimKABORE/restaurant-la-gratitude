@@ -20,13 +20,7 @@ interface CartContextType {
   refreshDishes: () => Promise<void>;
   settings: RestaurantSettings;
   setSettings: React.Dispatch<React.SetStateAction<RestaurantSettings>>;
-  cart: CartItem[];
-  addToCart: (dish: Dish, chosenOption?: string) => void;
   openDishSelector: (dish: Dish) => void;
-  updateQty: (cartKey: string, delta: number) => void;
-  clearCart: () => void;
-  totalItems: number;
-  totalPrice: number;
   toast: string | null;
   showToast: (msg: string) => void;
 }
@@ -38,13 +32,7 @@ const CartContext = createContext<CartContextType>({
   refreshDishes: async () => {},
   settings: INITIAL_SETTINGS,
   setSettings: () => {},
-  cart: [],
-  addToCart: () => {},
   openDishSelector: () => {},
-  updateQty: () => {},
-  clearCart: () => {},
-  totalItems: 0,
-  totalPrice: 0,
   toast: null,
   showToast: () => {}
 });
@@ -182,16 +170,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setModalQty(1);
   };
 
-  const addToCart = (dish: Dish) => {
-    openDishSelector(dish);
-  };
-
-  const updateQty = () => {};
-  const clearCart = () => {};
-
   const activePhoneList = formatPhoneList(settings.phone, settings.phone_2, RESTAURANT_PHONE_DISPLAY);
-  const activePhoneDisplay = activePhoneList[0];
-  const activePhoneTel = activePhoneDisplay.replace(/\s+/g, '');
   const activeWhatsApp = (settings.whatsapp || RESTAURANT_WHATSAPP).replace(/[^0-9]/g, '') || RESTAURANT_WHATSAPP;
 
   const addCurrentDishToSelection = (dish: Dish, opt: string, qty: number) => {
@@ -296,13 +275,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         refreshDishes,
         settings,
         setSettings,
-        cart: [],
-        addToCart,
         openDishSelector,
-        updateQty,
-        clearCart,
-        totalItems: 0,
-        totalPrice: 0,
         toast,
         showToast
       }}
@@ -335,6 +308,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
+                      aria-label={`Diminuer ${item.name}`}
                       onClick={() => updateSelectionQty(item.cartKey, -1)}
                       className="touch-manipulation w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 font-extrabold text-white flex items-center justify-center"
                       title="Diminuer la quantité"
@@ -344,6 +318,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                     <span className="font-extrabold w-5 text-center text-xs">{item.qty}</span>
                     <button
                       type="button"
+                      aria-label={`Augmenter ${item.name}`}
                       onClick={() => updateSelectionQty(item.cartKey, 1)}
                       className="touch-manipulation w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 font-extrabold text-white flex items-center justify-center"
                       title="Augmenter la quantité"
@@ -352,6 +327,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                     </button>
                     <button
                       type="button"
+                      aria-label={`Retirer ${item.name}`}
                       onClick={() => removeSelectionItem(item.cartKey)}
                       className="touch-manipulation w-6 h-6 rounded-lg bg-rose-600/80 hover:bg-rose-600 active:scale-95 text-white flex items-center justify-center ml-0.5"
                       title="Retirer ce plat"
@@ -436,6 +412,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 style={{ backgroundImage: `url('${safeCssImageUrl(modalDish.image_url)}')` }}
               />
               <button
+                type="button"
+                aria-label="Fermer la fenêtre du plat"
                 onClick={() => setModalDish(null)}
                 className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 text-white font-bold flex items-center justify-center"
               >
@@ -505,6 +483,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
+                    aria-label="Diminuer la quantité"
                     onClick={() => setModalQty(q => Math.max(1, q - 1))}
                     className="font-extrabold text-base px-1.5 text-stone-700"
                   >
@@ -513,6 +492,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                   <span className="font-extrabold text-sm">{modalQty}</span>
                   <button
                     type="button"
+                    aria-label="Augmenter la quantité"
                     onClick={() => setModalQty(q => q + 1)}
                     className="font-extrabold text-base px-1.5 text-[#881313]"
                   >
@@ -548,6 +528,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                         <span className="font-bold text-[#881313]">{formatCFA(item.price * item.qty)}</span>
                         <button
                           type="button"
+                          aria-label={`Retirer ${item.name}`}
                           onClick={() => removeSelectionItem(item.cartKey)}
                           className="text-rose-600 font-bold"
                         >
@@ -559,37 +540,34 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 </div>
               )}
 
-              {/* Appel Direct au Restaurant */}
-              <div className="space-y-2 pt-1 border-t border-stone-200">
-                <button
-                  type="button"
-                  onClick={() => addCurrentDishToSelection(modalDish, selectedOpt, modalQty)}
-                  className="w-full py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#2b1810] border border-amber-400 font-extrabold text-xs transition"
+              {/* Commande directe : WhatsApp principal, Appeler secondaire, puis Ajouter un autre plat */}
+              <div className="space-y-2 pt-2 border-t border-stone-200">
+                <a
+                  href={getWhatsAppDirectUrl(modalDish, selectedOpt, modalQty)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="touch-manipulation w-full py-3 px-4 rounded-xl bg-[#16a34a] hover:bg-[#15803d] active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 whitespace-nowrap transition"
                 >
-                  + Choisir un autre plat avant d’appeler / WhatsApp
-                </button>
-                <p className="text-[11px] text-center font-bold text-stone-600">
-                  Pour commander, appelez directement le restaurant :
-                </p>
+                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                  <span>Commander sur WhatsApp</span>
+                </a>
                 {activePhoneList.map(num => (
                   <a
                     key={num}
                     href={toTelHref(num)}
-                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#881313] to-[#680e0e] hover:brightness-110 text-white font-extrabold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 whitespace-nowrap transition"
+                    className="touch-manipulation w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#881313] to-[#680e0e] hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-xs shadow flex items-center justify-center gap-2 whitespace-nowrap transition"
                   >
                     <PhoneIcon className="w-4 h-4 shrink-0" />
                     <span>Appeler le {num}</span>
                   </a>
                 ))}
-                <a
-                  href={getWhatsAppDirectUrl(modalDish, selectedOpt, modalQty)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-extrabold text-xs shadow flex items-center justify-center gap-2 whitespace-nowrap transition"
+                <button
+                  type="button"
+                  onClick={() => addCurrentDishToSelection(modalDish, selectedOpt, modalQty)}
+                  className="touch-manipulation w-full py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-[0.99] text-[#2b1810] border border-amber-400 font-extrabold text-xs transition"
                 >
-                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                  <span>Écrire au {activePhoneDisplay} (WhatsApp)</span>
-                </a>
+                  + Ajouter un autre plat
+                </button>
               </div>
             </div>
           </div>

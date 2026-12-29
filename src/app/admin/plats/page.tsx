@@ -6,7 +6,13 @@ import { useRouter } from 'next/navigation';
 import AdminShell from '@/components/AdminShell';
 import { formatCFA, useCart } from '@/components/CartContext';
 import { CameraIcon, CloseIcon, PencilIcon } from '@/components/Icons';
-import { matchesDishSearch, type Dish } from '@/lib/db';
+import {
+  DAILY_SECTION_OPTIONS,
+  inferDailySectionFromDish,
+  matchesDishSearch,
+  type DailySection,
+  type Dish
+} from '@/lib/db';
 import { uploadImageToBlob, UploadImageError } from '@/lib/client-image';
 import { safeCssImageUrl } from '@/lib/validation';
 
@@ -21,6 +27,7 @@ export default function AdminPlatsPage() {
   const [newCategory, setNewCategory] = useState<Dish['category']>('Plats');
   const [newPrice, setNewPrice] = useState('1000');
   const [newMode, setNewMode] = useState<Dish['availability_mode']>('daily');
+  const [newDailySection, setNewDailySection] = useState<DailySection>('autres');
   const [newOptions, setNewOptions] = useState('Simple, Avec piment');
   const [newDescription, setNewDescription] = useState('');
   const [newDisplayOrder, setNewDisplayOrder] = useState('10');
@@ -190,6 +197,7 @@ export default function AdminPlatsPage() {
     setNewCategory('Plats');
     setNewPrice('1000');
     setNewMode('daily');
+    setNewDailySection('autres');
     setNewOptions('Simple, Avec piment');
     setNewDescription('');
     setNewDisplayOrder('10');
@@ -203,6 +211,9 @@ export default function AdminPlatsPage() {
     setNewCategory(dish.category);
     setNewPrice(String(dish.price));
     setNewMode(dish.availability_mode);
+    setNewDailySection(
+      dish.daily_section || inferDailySectionFromDish({ name: dish.name, category: dish.category })
+    );
     setNewOptions(
       Array.isArray(dish.options_json) ? dish.options_json.join(', ') : ''
     );
@@ -242,6 +253,7 @@ export default function AdminPlatsPage() {
             category: newCategory,
             price: Number(newPrice),
             availability_mode: newMode,
+            daily_section: newMode === 'daily' ? newDailySection : null,
             display_order: Number(newDisplayOrder || 10),
             options_json: optsArray,
             description: newDescription,
@@ -276,6 +288,10 @@ export default function AdminPlatsPage() {
           category: newCategory,
           price: Number(newPrice),
           availability_mode: newMode,
+          daily_section:
+            newMode === 'daily'
+              ? newDailySection
+              : null,
           display_order: Number(newDisplayOrder || 10),
           options_json: optsArray,
           description: newDescription,
@@ -480,9 +496,15 @@ export default function AdminPlatsPage() {
               <label className="font-bold block mb-1">Type de liste (Menu du Jour ou Sur Commande)</label>
               <select
                 value={newMode}
-                onChange={e =>
-                  setNewMode(e.target.value as Dish['availability_mode'])
-                }
+                onChange={e => {
+                  const next = e.target.value as Dish['availability_mode'];
+                  setNewMode(next);
+                  if (next === 'daily' && !editingDish) {
+                    setNewDailySection(
+                      inferDailySectionFromDish({ name: newName, category: newCategory })
+                    );
+                  }
+                }}
                 className="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white"
               >
                 <option value="daily">Liste du Menu du Jour (À cocher chaque matin)</option>
@@ -500,6 +522,23 @@ export default function AdminPlatsPage() {
               />
             </div>
           </div>
+
+          {newMode === 'daily' && (
+            <div>
+              <label className="font-bold block mb-1">Section du Menu du Jour</label>
+              <select
+                value={newDailySection}
+                onChange={e => setNewDailySection(e.target.value as DailySection)}
+                className="w-full px-3 py-2 rounded-xl border border-amber-300 font-bold bg-amber-50/40"
+              >
+                {DAILY_SECTION_OPTIONS.map(opt => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         <div className="flex justify-end gap-2 pt-2 border-t border-stone-200">

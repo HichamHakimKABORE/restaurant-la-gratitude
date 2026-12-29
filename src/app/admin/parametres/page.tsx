@@ -21,6 +21,8 @@ export default function AdminParametresPage() {
   const [restHours, setRestHours] = useState(
     'Lundi - Dimanche de 07h00 à 23h00'
   );
+  const [openTime, setOpenTime] = useState('07:00');
+  const [closeTime, setCloseTime] = useState('23:00');
   const [currentAdminPassword, setCurrentAdminPassword] = useState('');
   const [newAdminEmail, setNewAdminEmail] = useState('');
   const [newAdminPassword, setNewAdminPassword] = useState('');
@@ -91,6 +93,8 @@ export default function AdminParametresPage() {
           setRestHours(
             data.settings.opening_hours || 'Lundi - Dimanche de 07h00 à 23h00'
           );
+          setOpenTime(data.settings.open_time || '07:00');
+          setCloseTime(data.settings.close_time || '23:00');
         }
       })
       .catch(() => {});
@@ -145,7 +149,9 @@ export default function AdminParametresPage() {
         phone_2: restPhone2.trim(),
         whatsapp: normalizedWa,
         address: restAddress.trim(),
-        opening_hours: restHours.trim()
+        opening_hours: restHours.trim(),
+        open_time: openTime,
+        close_time: closeTime
       };
 
       if (hasEmail && hasPwd) {
@@ -271,9 +277,9 @@ export default function AdminParametresPage() {
               />
             </div>
 
-            <div>
-              <label className="font-bold text-stone-700 block mb-1">
-                Horaires d’ouverture
+            <div className="space-y-2.5">
+              <label className="font-bold text-stone-700 block">
+                Horaires d’ouverture (texte affiché sur le site)
               </label>
               <input
                 type="text"
@@ -282,6 +288,33 @@ export default function AdminParametresPage() {
                 maxLength={140}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 font-bold"
               />
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="text-xs font-bold text-stone-600 block mb-1">
+                    Heure d’ouverture
+                  </label>
+                  <input
+                    type="time"
+                    value={openTime}
+                    onChange={e => setOpenTime(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-stone-50 font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-stone-600 block mb-1">
+                    Heure de fermeture
+                  </label>
+                  <input
+                    type="time"
+                    value={closeTime}
+                    onChange={e => setCloseTime(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-stone-50 font-bold"
+                  />
+                </div>
+              </div>
+              <p className="text-[11px] text-stone-500">
+                Utilisées automatiquement pour afficher « Ouvert actuellement » ou « Fermé » sur la page d’accueil (heure de Ouagadougou, UTC+0).
+              </p>
             </div>
           </div>
 

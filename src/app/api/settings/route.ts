@@ -20,6 +20,7 @@ import { isAllowedOrigin } from '@/lib/csrf';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { sanitizeText, validateAdminIdentifier } from '@/lib/validation';
 import { readJsonObjectBody } from '@/lib/request-body';
+import { isValidTimeHHMM } from '@/lib/opening-hours';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -45,7 +46,7 @@ export async function GET() {
     const sql = await ensureNeonSchema();
     if (sql) {
       const rows = (await sql`
-        SELECT id, restaurant_name, slogan, sub_slogan, phone, COALESCE(phone_2, '') AS phone_2, whatsapp, address, opening_hours
+        SELECT id, restaurant_name, slogan, sub_slogan, phone, COALESCE(phone_2, '') AS phone_2, whatsapp, address, opening_hours, COALESCE(open_time, '07:00') AS open_time, COALESCE(close_time, '23:00') AS close_time
         FROM restaurant_settings
         WHERE id = 1
       `) as RestaurantSettings[];
@@ -94,6 +95,8 @@ export async function PATCH(request: Request) {
       whatsapp,
       address,
       opening_hours,
+      open_time,
+      close_time,
       current_admin_password,
       new_admin_email,
       new_admin_password
@@ -182,6 +185,27 @@ export async function PATCH(request: Request) {
     const cleanAddress = address !== undefined ? sanitizeText(address, 240) || null : null;
     const cleanHours = opening_hours !== undefined ? sanitizeText(opening_hours, 140) || null : null;
 
+    let cleanOpenTime: string | null = null;
+    if (open_time !== undefined) {
+      if (!isValidTimeHHMM(open_time)) {
+        return NextResponse.json(
+          { error: 'Heure d’ouverture invalide (format attendu : HH:MM).' },
+          { status: 400, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+      cleanOpenTime = open_time.trim();
+    }
+    let cleanCloseTime: string | null = null;
+    if (close_time !== undefined) {
+      if (!isValidTimeHHMM(close_time)) {
+        return NextResponse.json(
+          { error: 'Heure de fermeture invalide (format attendu : HH:MM).' },
+          { status: 400, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+      cleanCloseTime = close_time.trim();
+    }
+
     invalidateSettingsCache();
     if (sql) {
       await sql`
@@ -195,12 +219,14 @@ export async function PATCH(request: Request) {
           whatsapp = COALESCE(${cleanWaDigits}, whatsapp),
           address = COALESCE(${cleanAddress}, address),
           opening_hours = COALESCE(${cleanHours}, opening_hours),
+          open_time = COALESCE(${cleanOpenTime}, open_time),
+          close_time = COALESCE(${cleanCloseTime}, close_time),
           updated_at = CURRENT_TIMESTAMP
         WHERE id = 1
       `;
 
       const rows = (await sql`
-        SELECT id, restaurant_name, slogan, sub_slogan, phone, COALESCE(phone_2, '') AS phone_2, whatsapp, address, opening_hours
+        SELECT id, restaurant_name, slogan, sub_slogan, phone, COALESCE(phone_2, '') AS phone_2, whatsapp, address, opening_hours, COALESCE(open_time, '07:00') AS open_time, COALESCE(close_time, '23:00') AS close_time
         FROM restaurant_settings
         WHERE id = 1
       `) as RestaurantSettings[];
@@ -228,6 +254,8 @@ export async function PATCH(request: Request) {
       if (cleanWaDigits) mem.whatsapp = cleanWaDigits;
       if (cleanAddress) mem.address = cleanAddress;
       if (cleanHours) mem.opening_hours = cleanHours;
+      if (cleanOpenTime) mem.open_time = cleanOpenTime;
+      if (cleanCloseTime) mem.close_time = cleanCloseTime;
       return NextResponse.json(
         { ok: true, source: 'memory', settings: mem },
         { headers: { 'Cache-Control': 'no-store' } }

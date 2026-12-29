@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
 import AdminShell from '@/components/AdminShell';
 import { useCart } from '@/components/CartContext';
 import { PrinterIcon, QrCodeIcon, MapPinIcon, PhoneIcon } from '@/components/Icons';
@@ -20,8 +21,9 @@ const QUICK_TABLE_LABELS = [
 
 export default function AdminQrCodePage() {
   const { settings } = useCart();
-  const [siteUrl, setSiteUrl] = useState('https://restaurantlagratitude.com/menu-du-jour');
+  const [siteUrl, setSiteUrl] = useState('https://restaurant-la-gratitude.vercel.app/menu-du-jour');
   const [tableNumber, setTableNumber] = useState('Table 1');
+  const [qrDataUrl, setQrDataUrl] = useState('');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -29,21 +31,30 @@ export default function AdminQrCodePage() {
     }
   }, []);
 
-  const [qrFallback, setQrFallback] = useState(false);
-
   const trimmedUrl = siteUrl.trim();
   const isValidHttpUrl = /^https?:\/\/.+/i.test(trimmedUrl);
   const safeQrUrl = isValidHttpUrl
     ? trimmedUrl
-    : 'https://restaurantlagratitude.com/menu-du-jour';
+    : 'https://restaurant-la-gratitude.vercel.app/menu-du-jour';
 
-  const primaryQrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(
-    safeQrUrl
-  )}`;
-  const backupQrSrc = `https://quickchart.io/qr?size=280&text=${encodeURIComponent(
-    safeQrUrl
-  )}`;
-  const qrImageSrc = qrFallback ? backupQrSrc : primaryQrSrc;
+  useEffect(() => {
+    let cancelled = false;
+    QRCode.toDataURL(safeQrUrl, {
+      width: 280,
+      margin: 1,
+      errorCorrectionLevel: 'M'
+    })
+      .then(url => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(err => {
+        console.error('Erreur génération QR Code local :', err);
+        if (!cancelled) setQrDataUrl('');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [safeQrUrl]);
 
   return (
     <AdminShell
@@ -132,12 +143,17 @@ export default function AdminQrCodePage() {
             </div>
 
             <div className="bg-white p-5 rounded-2xl border-2 border-[#eab308] shadow-inner inline-block">
-              <img
-                src={qrImageSrc}
-                onError={() => setQrFallback(true)}
-                alt="QR Code Menu du Jour"
-                className="w-52 h-52 mx-auto"
-              />
+              {qrDataUrl ? (
+                <img
+                  src={qrDataUrl}
+                  alt={`QR Code Menu du Jour — ${tableNumber}`}
+                  className="w-52 h-52 mx-auto"
+                />
+              ) : (
+                <div className="w-52 h-52 mx-auto flex items-center justify-center text-xs font-bold text-stone-500">
+                  Génération du QR Code...
+                </div>
+              )}
             </div>
 
             <div className="space-y-1.5">

@@ -8,6 +8,7 @@ import { CheckIcon, BoltIcon, MapPinIcon, PhoneIcon, CompassIcon, WhatsAppIcon, 
 import { sortDailyMenuDishes, matchesDishSearch } from '@/lib/db';
 import { safeCssImageUrl } from '@/lib/validation';
 import { formatPhoneList, toTelHref } from '@/lib/phone';
+import { formatHourFr, isRestaurantOpenNow } from '@/lib/opening-hours';
 
 const CATEGORY_TABS = [
   { key: 'Tous', label: 'Tous', img: '/images/dishes_grid_2.jpg', quad: 'quad-bl' },
@@ -27,17 +28,16 @@ export default function AccueilClientPage() {
   const [isOpenNow, setIsOpenNow] = useState<boolean>(true);
   const { dishes, loadingDishes, settings, openDishSelector } = useCart();
 
-  // Vérification de l'ouverture actuelle selon l'heure de Ouagadougou (UTC/GMT+0 : 07h00 à 23h00)
-  // Calculée côté client dans useEffect pour éviter tout écart d'hydratation SSR/Client à la bascule d'heure.
+  // Vérification de l'ouverture actuelle selon les horaires configurés dans Paramètres (Ouagadougou : UTC+0)
+  // Calculée côté client dans useEffect pour éviter tout écart d'hydratation SSR/Client.
   useEffect(() => {
     const updateOpenStatus = () => {
-      const currentUtcHour = new Date().getUTCHours();
-      setIsOpenNow(currentUtcHour >= 7 && currentUtcHour < 23);
+      setIsOpenNow(isRestaurantOpenNow(settings.open_time, settings.close_time));
     };
     updateOpenStatus();
     const timer = setInterval(updateOpenStatus, 60_000);
     return () => clearInterval(timer);
-  }, []);
+  }, [settings.open_time, settings.close_time]);
 
   const phoneList = formatPhoneList(settings.phone, settings.phone_2);
   const whatsappNum = (settings.whatsapp || '22602809906').replace(/[^0-9]/g, '') || '22602809906';
@@ -105,6 +105,17 @@ export default function AccueilClientPage() {
             <h2 className="font-script text-base sm:text-2xl md:text-3xl text-[#facc15] drop-shadow leading-tight">
               {settings.restaurant_name || 'Restaurant La Gratitude'}
             </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={`px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold whitespace-nowrap ${
+                isOpenNow
+                  ? 'bg-emerald-500/90 text-white'
+                  : 'bg-amber-400 text-[#2b1810]'
+              }`}
+            >
+              {isOpenNow ? 'Ouvert maintenant' : `Fermé (ouvre à ${formatHourFr(settings.open_time, '07:00')})`}
+            </span>
           </div>
           <p className="font-script text-[10px] sm:text-xs text-amber-100 leading-tight">
             {settings.slogan || 'Une cuisine savoureuse, un service de qualité !'}
@@ -229,10 +240,10 @@ export default function AccueilClientPage() {
         </div>
       </section>
 
-      {/* CORPS DE PAGE : 1. NOTRE CARTE & PLATS SUR COMMANDE EN PREMIER, 2. MENU DU JOUR ENSUITE, 3. COORDONNÉES */}
+      {/* CORPS DE PAGE : sur mobile Menu du Jour en premier, puis Notre Carte, puis Coordonnées */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* 1. PREMIÈRE PARTIE (6 cols) : NOTRE CARTE & PLATS SUR COMMANDE */}
-        <div className="lg:col-span-6 bg-white/95 rounded-2xl border-2 border-[#e6d5c3] shadow-md p-4 sm:p-5 space-y-4 relative overflow-hidden">
+        {/* 1. PREMIÈRE PARTIE (6 cols sur desktop, 2e sur mobile) : NOTRE CARTE & PLATS SUR COMMANDE */}
+        <div className="order-2 lg:order-1 lg:col-span-6 bg-white/95 rounded-2xl border-2 border-[#e6d5c3] shadow-md p-4 sm:p-5 space-y-4 relative overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
             <div className="flex items-center justify-between w-full sm:w-auto gap-2">
               <h3 className="font-extrabold text-base sm:text-lg text-[#2b1810] flex items-center gap-2">
@@ -386,8 +397,8 @@ export default function AccueilClientPage() {
           )}
         </div>
 
-        {/* 2. DEUXIÈME PARTIE (3 cols) : MENU DU JOUR AUJOURD'HUI */}
-        <aside className="lg:col-span-3 bg-[#fdf5e8] rounded-2xl border-2 border-[#dec6a7] shadow-md overflow-hidden">
+        {/* 2. DEUXIÈME PARTIE (3 cols sur desktop, 1re sur mobile) : MENU DU JOUR AUJOURD'HUI */}
+        <aside className="order-1 lg:order-2 lg:col-span-3 bg-[#fdf5e8] rounded-2xl border-2 border-[#dec6a7] shadow-md overflow-hidden">
           <div className="bg-gradient-to-r from-[#7c1d12] to-[#9a2c1d] text-white px-4 py-3 flex items-center justify-between border-b border-[#eab308]">
             <span className="font-extrabold text-sm">Menu du Jour</span>
             <span className="px-2.5 py-0.5 rounded bg-[#eab308] text-[#2b1810] font-extrabold text-xs whitespace-nowrap">
@@ -472,7 +483,7 @@ export default function AccueilClientPage() {
         </aside>
 
         {/* 3. TROISIÈME PARTIE (3 cols) : COMMANDER PAR TÉLÉPHONE + COORDONNÉES + HORAIRES */}
-        <aside className="lg:col-span-3 space-y-4">
+        <aside className="order-3 lg:order-3 lg:col-span-3 space-y-4">
           <div className="bg-gradient-to-b from-[#881313] to-[#680e0e] text-white rounded-2xl p-4 shadow-lg space-y-3 border-2 border-[#eab308]/50">
             <div className="flex items-center justify-between border-b border-white/15 pb-2.5">
               <div className="flex items-center gap-2 font-extrabold text-sm">
@@ -555,7 +566,7 @@ export default function AccueilClientPage() {
                     : 'bg-amber-100 text-amber-900 border border-amber-300'
                 }`}
               >
-                {isOpenNow ? 'Ouvert actuellement' : 'Ouvre à 07h00'}
+                {isOpenNow ? 'Ouvert actuellement' : `Fermé — Ouvre à ${formatHourFr(settings.open_time, '07:00')}`}
               </span>
             </div>
             <p className="text-xs sm:text-sm font-bold text-stone-800 pt-0.5">

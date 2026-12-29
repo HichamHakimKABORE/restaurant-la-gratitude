@@ -34,6 +34,14 @@ const ALLOWED_CATEGORIES = new Set([
   'Boissons'
 ]);
 const ALLOWED_MODES = new Set(['daily', 'always', 'order']);
+const ALLOWED_DAILY_SECTIONS = new Set([
+  'riz',
+  'soupes',
+  'traditionnels',
+  'grillades',
+  'boissons',
+  'autres'
+]);
 const ALLOWED_STOCK = new Set(['available', 'low', 'soldout']);
 const ALLOWED_QUADRANTS = new Set([
   'quad-tl',
@@ -60,6 +68,7 @@ async function autoSyncTodayMenuReport(sql: any, allDishes: Dish[], todayStr: st
       id: d.id,
       name: d.name,
       category: d.category,
+      daily_section: d.daily_section ?? null,
       price: d.price,
       stock_status: d.stock_status,
       is_available_today: d.is_available_today
@@ -121,7 +130,7 @@ export async function GET() {
         invalidateMenuHistoryCache();
       }
       const rows = (await sql`
-        SELECT id, slug, name, category, price, availability_mode, is_available_today, stock_status, options_json, image_url, image_quadrant, description, display_order
+        SELECT id, slug, name, category, price, availability_mode, daily_section, is_available_today, stock_status, options_json, image_url, image_quadrant, description, display_order
         FROM dishes
         ORDER BY display_order ASC, id ASC
       `) as Dish[];
@@ -215,6 +224,7 @@ export async function PATCH(request: Request) {
       price,
       category,
       availability_mode,
+      daily_section,
       image_url,
       image_quadrant,
       options_json,
@@ -246,6 +256,15 @@ export async function PATCH(request: Request) {
     }
     if (availability_mode !== undefined && !ALLOWED_MODES.has(String(availability_mode))) {
       return NextResponse.json({ error: 'Mode de disponibilité invalide.' }, { status: 400 });
+    }
+    const hasDailySection = Object.prototype.hasOwnProperty.call(body, 'daily_section');
+    let cleanDailySection: string | null = null;
+    if (hasDailySection && daily_section !== null && daily_section !== '') {
+      const sec = String(daily_section);
+      if (!ALLOWED_DAILY_SECTIONS.has(sec)) {
+        return NextResponse.json({ error: 'Section du Menu du Jour invalide.' }, { status: 400 });
+      }
+      cleanDailySection = sec;
     }
     if (stock_status !== undefined && !ALLOWED_STOCK.has(String(stock_status))) {
       return NextResponse.json({ error: 'Statut de stock invalide.' }, { status: 400 });
@@ -283,6 +302,7 @@ export async function PATCH(request: Request) {
           price = COALESCE(${cleanPrice}, price),
           category = COALESCE(${category !== undefined ? String(category) : null}, category),
           availability_mode = COALESCE(${availability_mode !== undefined ? String(availability_mode) : null}, availability_mode),
+          daily_section = CASE WHEN ${hasDailySection} THEN ${cleanDailySection} ELSE daily_section END,
           is_available_today = COALESCE(${typeof is_available_today === 'boolean' ? is_available_today : null}, is_available_today),
           stock_status = COALESCE(${stock_status !== undefined ? String(stock_status) : null}, stock_status),
           image_url = COALESCE(${cleanImageUrl}, image_url),
@@ -315,6 +335,7 @@ export async function PATCH(request: Request) {
         if (cleanPrice !== null) target.price = cleanPrice;
         if (category !== undefined) target.category = String(category) as Dish['category'];
         if (availability_mode !== undefined) target.availability_mode = String(availability_mode) as Dish['availability_mode'];
+        if (hasDailySection) target.daily_section = cleanDailySection as Dish['daily_section'];
         if (cleanImageUrl !== null) target.image_url = cleanImageUrl;
         if (image_quadrant !== undefined) target.image_quadrant = String(image_quadrant) as Dish['image_quadrant'];
         if (cleanDescription !== null) target.description = cleanDescription;
@@ -357,6 +378,7 @@ export async function POST(request: Request) {
       category,
       price,
       availability_mode,
+      daily_section,
       image_url,
       image_quadrant,
       description,
@@ -383,6 +405,15 @@ export async function POST(request: Request) {
     const mode = availability_mode ? String(availability_mode) : 'daily';
     if (!ALLOWED_MODES.has(mode)) {
       return NextResponse.json({ error: 'Mode de disponibilité invalide.' }, { status: 400 });
+    }
+
+    let postDailySection: string | null = null;
+    if (daily_section !== undefined && daily_section !== null && daily_section !== '') {
+      const sec = String(daily_section);
+      if (!ALLOWED_DAILY_SECTIONS.has(sec)) {
+        return NextResponse.json({ error: 'Section du Menu du Jour invalide.' }, { status: 400 });
+      }
+      postDailySection = sec;
     }
 
     const quad = image_quadrant ? String(image_quadrant) : 'quad-tl';
@@ -428,13 +459,14 @@ export async function POST(request: Request) {
 
     if (sql) {
       await sql`
-        INSERT INTO dishes (slug, name, category, price, availability_mode, is_available_today, stock_status, options_json, image_url, image_quadrant, description, display_order)
+        INSERT INTO dishes (slug, name, category, price, availability_mode, daily_section, is_available_today, stock_status, options_json, image_url, image_quadrant, description, display_order)
         VALUES (
           ${slug},
           ${cleanName},
           ${String(category)},
           ${roundedPrice},
           ${mode},
+          ${postDailySection},
           true,
           'available',
           ${JSON.stringify(opts)}::jsonb,
@@ -467,6 +499,7 @@ export async function POST(request: Request) {
         category: category as Dish['category'],
         price: roundedPrice,
         availability_mode: mode as Dish['availability_mode'],
+        daily_section: postDailySection as Dish['daily_section'],
         is_available_today: true,
         stock_status: 'available',
         options_json: opts,

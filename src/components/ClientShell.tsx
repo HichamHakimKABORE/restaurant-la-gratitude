@@ -99,6 +99,7 @@ export default function ClientShell({ children }: { children: React.ReactNode })
                   href={`https://wa.me/${whatsappNum}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="Contacter sur WhatsApp"
                   className="w-5 h-5 rounded-full bg-[#25D366] hover:bg-[#1ebe57] text-white flex items-center justify-center shadow transition shrink-0"
                   title="WhatsApp"
                 >
@@ -107,8 +108,8 @@ export default function ClientShell({ children }: { children: React.ReactNode })
               </div>
             </div>
 
-            {/* Vraie Photo du Monument des Martyrs & Drapeau du Burkina Faso */}
-            <div className="flex items-center gap-1 sm:gap-1.5 bg-[#f3dcb9]/80 px-1 py-0.5 sm:px-2 sm:py-1 rounded-xl border border-[#d99b26] shadow-sm shrink-0">
+            {/* Vraie Photo du Monument des Martyrs & Drapeau du Burkina Faso (masqué en dessous de 640px pour alléger l'en-tête mobile) */}
+            <div className="hidden sm:flex items-center gap-1.5 bg-[#f3dcb9]/80 px-2 py-1 rounded-xl border border-[#d99b26] shadow-sm shrink-0">
               <img
                 src="/images/monument_exact.jpg"
                 alt="Monument des Martyrs — Ouagadougou"
@@ -171,8 +172,31 @@ export default function ClientShell({ children }: { children: React.ReactNode })
             </div>
           </div>
 
-          <div className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-gradient-to-r from-[#facc15] via-[#eab308] to-[#ca8a04] text-[#2b1810] font-script text-[11px] sm:text-sm shadow-sm">
-            Restaurant La Gratitude... Toujours avec vous !
+          <div className="flex items-center justify-between w-full sm:w-auto gap-2">
+            <div className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-gradient-to-r from-[#facc15] via-[#eab308] to-[#ca8a04] text-[#2b1810] font-script text-[11px] sm:text-sm shadow-sm">
+              Restaurant La Gratitude... Toujours avec vous !
+            </div>
+
+            {/* Médaillon Monument des Martyrs & Drapeau du Burkina Faso sur mobile (< 640px) */}
+            <div className="flex sm:hidden items-center gap-1 bg-white/10 px-1.5 py-1 rounded-xl border border-[#eab308]/60 shrink-0">
+              <img
+                src="/images/monument_exact.jpg"
+                alt="Monument des Martyrs — Ouagadougou"
+                className="w-6 h-6 rounded-md object-cover object-top border border-[#eab308] bg-white"
+              />
+              <svg
+                className="w-5 h-3.5 rounded shadow-sm border border-black/20 shrink-0"
+                viewBox="0 0 60 40"
+                aria-label="Drapeau du Burkina Faso"
+              >
+                <rect width="60" height="20" fill="#ef2b2d" />
+                <rect y="20" width="60" height="20" fill="#009e49" />
+                <polygon
+                  points="30,11 32.2,17.5 39,17.5 33.5,21.5 35.6,28 30,24 24.4,28 26.5,21.5 21,17.5 27.8,17.5"
+                  fill="#fcd116"
+                />
+              </svg>
+            </div>
           </div>
         </div>
       </footer>
@@ -195,20 +219,6 @@ export default function ClientShell({ children }: { children: React.ReactNode })
           </Link>
 
           <Link
-            href="/menu"
-            onClick={() => setPendingPath('/menu')}
-            prefetch={true}
-            className={`touch-manipulation flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-bold transition whitespace-nowrap active:scale-95 ${
-              activePath === '/menu' ? 'bg-[#eab308] text-[#2b1810] shadow' : 'text-amber-100 sm:hover:bg-white/10'
-            }`}
-          >
-            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-            <span>La Carte</span>
-          </Link>
-
-          <Link
             href="/menu-du-jour"
             onClick={() => setPendingPath('/menu-du-jour')}
             prefetch={true}
@@ -223,6 +233,20 @@ export default function ClientShell({ children }: { children: React.ReactNode })
           </Link>
 
           <Link
+            href="/menu"
+            onClick={() => setPendingPath('/menu')}
+            prefetch={true}
+            className={`touch-manipulation flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-bold transition whitespace-nowrap active:scale-95 ${
+              activePath === '/menu' ? 'bg-[#eab308] text-[#2b1810] shadow' : 'text-amber-100 sm:hover:bg-white/10'
+            }`}
+          >
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>La Carte</span>
+          </Link>
+
+          <Link
             href="/contact"
             onClick={() => setPendingPath('/contact')}
             prefetch={true}
@@ -231,7 +255,7 @@ export default function ClientShell({ children }: { children: React.ReactNode })
             }`}
           >
             <CompassIcon className="w-4 h-4 shrink-0" />
-            <span>Contact &amp; GPS</span>
+            <span>Itinéraire</span>
           </Link>
 
           {phoneList.length > 1 ? (

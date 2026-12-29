@@ -148,6 +148,7 @@ export default function RestaurantGallerySlider() {
             >
               <button
                 type="button"
+                aria-label="Fermer la photo"
                 onClick={() => setSelectedImage(null)}
                 className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center shadow"
               >

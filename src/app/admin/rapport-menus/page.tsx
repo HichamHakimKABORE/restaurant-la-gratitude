@@ -129,6 +129,7 @@ export default function AdminRapportMenusPage() {
         id: d.id,
         name: d.name,
         category: d.category,
+        daily_section: d.daily_section ?? null,
         price: d.price,
         stock_status: d.stock_status,
         is_available_today: d.is_available_today
