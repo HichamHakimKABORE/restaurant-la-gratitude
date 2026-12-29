@@ -174,6 +174,7 @@ export const INITIAL_DISHES: Dish[] = [
   { id: 48, slug: 'poulet-ail', name: 'Poulet à l’Ail', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Bien parfumé', 'Avec piment à part'], image_url: '/images/plats/poulet-ail.jpg', image_quadrant: 'quad-full', description: 'Poulet entier rôti et parfumé à l’ail frais et fines herbes.', display_order: 42 },
   { id: 33, slug: 'poulet-couscous', name: 'Poulet au couscous', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Couscous fin & légumes', 'Avec piment à part'], image_url: '/images/plats/poulet-couscous.jpg', image_quadrant: 'quad-full', description: 'Poulet entier servi avec semoule de couscous parfumée.', display_order: 43 },
   { id: 34, slug: 'mouton-au-four', name: 'Mouton au four', category: 'Grillades', price: 5000, availability_mode: 'order', is_available_today: true, stock_status: 'available', options_json: ['Avec Alloco', 'Avec Frites', 'Avec Pommes sautées', 'Viande seule'], image_url: '/images/plats/mouton-au-four.jpg', image_quadrant: 'quad-full', description: 'Viande de mouton tendre rôtie au four aux herbes.', display_order: 44 },
+  { id: 54, slug: 'poisson-braise', name: 'Poisson braisé', category: 'Grillades', price: 5000, availability_mode: 'order', is_available_today: true, stock_status: 'available', options_json: [], image_url: '/images/plats/poisson-braise.jpg', image_quadrant: 'quad-full', description: 'Poisson entier frais mariné aux épices maison et braisé au charbon.', display_order: 44 },
   { id: 35, slug: 'salade-gratitude', name: 'Salade Gratitude', category: 'Salades', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Sans oignons'], image_url: '/images/plats/salade-gratitude.jpg', image_quadrant: 'quad-full', description: 'Assiette fraîcheur signature La Gratitude richement garnie.', display_order: 45 },
   { id: 49, slug: 'salade-composee-speciale', name: 'Salade Composée', category: 'Salades', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Sans mayonnaise'], image_url: '/images/plats/salade-composee-speciale.jpg', image_quadrant: 'quad-full', description: 'Salade composée fraîche aux crudités, œufs et assaisonnement.', display_order: 46 },
   { id: 50, slug: 'salade-nicoise', name: 'Salade Niçoise', category: 'Salades', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Citron & huile d’olive'], image_url: '/images/plats/salade-nicoise.jpg', image_quadrant: 'quad-full', description: 'Salade Niçoise traditionnelle aux légumes croquants, thon et olives.', display_order: 47 },
@@ -365,7 +366,7 @@ export function invalidateMenuHistoryCache() {
   global._menuHistoryCache = undefined;
 }
 
-const CURRENT_SCHEMA_VERSION = 15;
+const CURRENT_SCHEMA_VERSION = 16;
 
 export async function ensureNeonSchema() {
   const sql = getNeonClient();
@@ -517,6 +518,7 @@ export async function ensureNeonSchema() {
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS categories_reorg_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_f1_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_f2_v1 BOOLEAN DEFAULT FALSE`;
+      await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS poisson_braise_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS open_time VARCHAR(5) DEFAULT '07:00'`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS close_time VARCHAR(5) DEFAULT '23:00'`;
 
@@ -544,7 +546,7 @@ export async function ensureNeonSchema() {
       await sql`CREATE INDEX IF NOT EXISTS admin_audit_logs_action_idx ON admin_audit_logs(action, created_at DESC)`;
 
       // Initialisation unique de la galerie photos (ne réinsère jamais les photos si l'admin les supprime ensuite)
-      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1, menu_group_v1, categories_reorg_v1, real_images_lot_f1_v1, real_images_lot_f2_v1 FROM restaurant_settings WHERE id = 1`;
+      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1, menu_group_v1, categories_reorg_v1, real_images_lot_f1_v1, real_images_lot_f2_v1, poisson_braise_v1 FROM restaurant_settings WHERE id = 1`;
       const isGalleryInit = Boolean(settingsInitRows[0]?.gallery_initialized);
       const isDailyCleanupDone = Boolean(settingsInitRows[0]?.daily_menu_cleanup_v1);
       const isMenuSplitDone = Boolean(settingsInitRows[0]?.menu_split_v1);
@@ -559,6 +561,7 @@ export async function ensureNeonSchema() {
       const isCategoriesReorgV1Done = Boolean(settingsInitRows[0]?.categories_reorg_v1);
       const isRealImagesLotF1Done = Boolean(settingsInitRows[0]?.real_images_lot_f1_v1);
       const isRealImagesLotF2Done = Boolean(settingsInitRows[0]?.real_images_lot_f2_v1);
+      const isPoissonBraiseV1Done = Boolean(settingsInitRows[0]?.poisson_braise_v1);
       if (!isDailyCleanupDone) {
         await sql`
           UPDATE dishes
@@ -987,6 +990,23 @@ export async function ensureNeonSchema() {
         await sql`UPDATE dishes SET image_url = '/images/plats/chawarma.jpg', image_quadrant = 'quad-full' WHERE slug = 'chawarma' OR LOWER(name) LIKE '%chawarma%'`;
         await sql`UPDATE dishes SET image_url = '/images/plats/pain-anglais.jpg', image_quadrant = 'quad-full' WHERE slug = 'pain-anglais' OR LOWER(name) LIKE '%pain anglais%'`;
         await sql`UPDATE restaurant_settings SET real_images_lot_f2_v1 = TRUE WHERE id = 1`;
+        global._dishesCache = undefined;
+      }
+      if (!isPoissonBraiseV1Done) {
+        const poissonDish = INITIAL_DISHES.find(d => d.slug === 'poisson-braise');
+        if (poissonDish) {
+          await sql`
+            INSERT INTO dishes (slug, name, category, price, availability_mode, daily_section, is_available_today, stock_status, options_json, image_url, image_quadrant, description, display_order)
+            VALUES (${poissonDish.slug}, ${poissonDish.name}, ${poissonDish.category}, ${poissonDish.price}, ${poissonDish.availability_mode}, ${poissonDish.daily_section ?? null}, ${poissonDish.is_available_today}, ${poissonDish.stock_status}, ${JSON.stringify(poissonDish.options_json)}::jsonb, ${poissonDish.image_url}, ${poissonDish.image_quadrant}, ${poissonDish.description}, ${poissonDish.display_order})
+            ON CONFLICT (slug) DO UPDATE
+            SET category = 'Grillades',
+                price = 5000,
+                availability_mode = 'order',
+                image_url = '/images/plats/poisson-braise.jpg',
+                image_quadrant = 'quad-full'
+          `;
+        }
+        await sql`UPDATE restaurant_settings SET poisson_braise_v1 = TRUE WHERE id = 1`;
         global._dishesCache = undefined;
       }
       if (!isGalleryInit) {
