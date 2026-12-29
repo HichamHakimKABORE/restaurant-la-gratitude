@@ -136,6 +136,7 @@ export const INITIAL_DISHES: Dish[] = [
   { id: 2, slug: 'riz-sauce-arachide', name: 'Riz sauce d’arachide', category: 'Riz & Tô', price: 1000, availability_mode: 'daily', daily_section: 'riz', is_available_today: true, stock_status: 'available', options_json: ['Bœuf', 'Poulet', 'Simple'], image_url: '/images/plats/riz-sauce-arachide.jpg', image_quadrant: 'quad-full', description: 'Riz blanc servi avec une sauce d’arachide onctueuse mijotée.', display_order: 2 },
   { id: 3, slug: 'riz-sauce-tomate', name: 'Riz sauce tomate', category: 'Riz & Tô', price: 1000, availability_mode: 'daily', daily_section: 'riz', is_available_today: true, stock_status: 'available', options_json: ['Bœuf', 'Poisson', 'Simple'], image_url: '/images/plats/riz-sauce-tomate.jpg', image_quadrant: 'quad-full', description: 'Riz accompagné d’une sauce tomate maison bien relevée.', display_order: 3 },
   { id: 4, slug: 'to-sauce-boulvanka', name: 'Tô sauce boulvanka', category: 'Riz & Tô', price: 1000, availability_mode: 'daily', daily_section: 'traditionnels', is_available_today: true, stock_status: 'available', options_json: ['Sauce Boulvanka', 'Avec viande', 'Avec poisson'], image_url: '/images/plats/to-sauce-boulvanka.jpg', image_quadrant: 'quad-full', description: 'Tô traditionnel servi chaud avec sa sauce boulvanka authentique.', display_order: 4 },
+  { id: 55, slug: 'donkounou', name: 'Donkounou', category: 'Riz & Tô', price: 1000, availability_mode: 'daily', daily_section: 'traditionnels', is_available_today: true, stock_status: 'available', options_json: ['Avec piment', 'Sans piment'], image_url: '/images/plats/donkounou.jpg', image_quadrant: 'quad-full', description: 'Donkounou traditionnel accompagné de poisson frit, tomate, oignons et piment.', display_order: 4 },
   { id: 5, slug: 'soupe-poulet', name: 'Soupe de poulet', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: true, stock_status: 'available', options_json: ['Avec pain', 'Sans piment', 'Bien pimenté'], image_url: '/images/plats/soupe-poulet.jpg', image_quadrant: 'quad-full', description: 'Bouillon chaud et parfumé de poulet local aux herbes fraîches.', display_order: 5 },
   { id: 6, slug: 'soupe-poisson', name: 'Soupe de poisson', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: true, stock_status: 'available', options_json: ['Avec pain', 'Citron & piment', 'Sans piment'], image_url: '/images/plats/soupe-poisson.jpg', image_quadrant: 'quad-full', description: 'Soupe de poisson frais au citron vert et aromates.', display_order: 6 },
   { id: 7, slug: 'soupe-jarret', name: 'Soupe de jarret', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: true, stock_status: 'available', options_json: ['Avec pain', 'Nature'], image_url: '/images/plats/soupe-jarret.jpg', image_quadrant: 'quad-full', description: 'Soupe traditionnelle au jarret tendre longuement mijotée.', display_order: 7 },
@@ -174,7 +175,7 @@ export const INITIAL_DISHES: Dish[] = [
   { id: 48, slug: 'poulet-ail', name: 'Poulet à l’Ail', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Bien parfumé', 'Avec piment à part'], image_url: '/images/plats/poulet-ail.jpg', image_quadrant: 'quad-full', description: 'Poulet entier rôti et parfumé à l’ail frais et fines herbes.', display_order: 42 },
   { id: 33, slug: 'poulet-couscous', name: 'Poulet au couscous', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Couscous fin & légumes', 'Avec piment à part'], image_url: '/images/plats/poulet-couscous.jpg', image_quadrant: 'quad-full', description: 'Poulet entier servi avec semoule de couscous parfumée.', display_order: 43 },
   { id: 34, slug: 'mouton-au-four', name: 'Mouton au four', category: 'Grillades', price: 5000, availability_mode: 'order', is_available_today: true, stock_status: 'available', options_json: ['Avec Alloco', 'Avec Frites', 'Avec Pommes sautées', 'Viande seule'], image_url: '/images/plats/mouton-au-four.jpg', image_quadrant: 'quad-full', description: 'Viande de mouton tendre rôtie au four aux herbes.', display_order: 44 },
-  { id: 54, slug: 'poisson-braise', name: 'Poisson braisé', category: 'Grillades', price: 5000, availability_mode: 'order', is_available_today: true, stock_status: 'available', options_json: [], image_url: '/images/plats/poisson-braise.jpg', image_quadrant: 'quad-full', description: 'Poisson entier frais mariné aux épices maison et braisé au charbon.', display_order: 44 },
+  { id: 54, slug: 'poisson-braise', name: 'Poisson braisé', category: 'Grillades', price: 5000, availability_mode: 'order', is_available_today: true, stock_status: 'available', options_json: ['Avec crudités'], image_url: '/images/plats/poisson-braise.jpg', image_quadrant: 'quad-full', description: 'Poisson entier frais mariné aux épices maison et braisé au charbon, servi avec crudités.', display_order: 44 },
   { id: 35, slug: 'salade-gratitude', name: 'Salade Gratitude', category: 'Salades', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Sans oignons'], image_url: '/images/plats/salade-gratitude.jpg', image_quadrant: 'quad-full', description: 'Assiette fraîcheur signature La Gratitude richement garnie.', display_order: 45 },
   { id: 49, slug: 'salade-composee-speciale', name: 'Salade Composée', category: 'Salades', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Sans mayonnaise'], image_url: '/images/plats/salade-composee-speciale.jpg', image_quadrant: 'quad-full', description: 'Salade composée fraîche aux crudités, œufs et assaisonnement.', display_order: 46 },
   { id: 50, slug: 'salade-nicoise', name: 'Salade Niçoise', category: 'Salades', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Citron & huile d’olive'], image_url: '/images/plats/salade-nicoise.jpg', image_quadrant: 'quad-full', description: 'Salade Niçoise traditionnelle aux légumes croquants, thon et olives.', display_order: 47 },
@@ -182,7 +183,9 @@ export const INITIAL_DISHES: Dish[] = [
   { id: 36, slug: 'salade-verte', name: 'Salade verte', category: 'Salades', price: 1500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Citron & huile d’olive'], image_url: '/images/plats/salade-verte.jpg', image_quadrant: 'quad-full', description: 'Salade verte croquante et vinaigrette maison.', display_order: 49 },
   { id: 37, slug: 'hamburger', name: 'Hamburger', category: 'Fast-food', price: 1500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Complet Fromage', 'Sans oignons'], image_url: '/images/plats/hamburger.jpg', image_quadrant: 'quad-full', description: 'Hamburger maison au steak grillé, fromage fondant et crudités.', display_order: 50 },
   { id: 38, slug: 'chawarma', name: 'Chawarma', category: 'Fast-food', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment', 'Sans piment'], image_url: '/images/plats/chawarma.jpg', image_quadrant: 'quad-full', description: 'Chawarma savoureux garni minute avec viande marinée et crudités.', display_order: 51 },
-  { id: 52, slug: 'pain-anglais', name: 'Pain Anglais', category: 'Fast-food', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment', 'Sans piment'], image_url: '/images/plats/pain-anglais.jpg', image_quadrant: 'quad-full', description: 'Pain anglais chaud généreusement garni minute.', display_order: 52 }
+  { id: 52, slug: 'pain-anglais', name: 'Pain Anglais', category: 'Fast-food', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment', 'Sans piment'], image_url: '/images/plats/pain-anglais.jpg', image_quadrant: 'quad-full', description: 'Pain anglais chaud généreusement garni minute.', display_order: 52 },
+  { id: 56, slug: 'nems', name: 'Nems (x10)', category: 'Fast-food', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec sauce pimentée', 'Sans piment'], image_url: '/images/plats/nems.jpg', image_quadrant: 'quad-full', description: 'Assiette de 10 nems dorés et croustillants servis avec crudités et sauce.', display_order: 53 },
+  { id: 57, slug: 'riz-soumbala-poulet', name: 'Riz au soumbala poulet', category: 'Riz & Tô', price: 6000, availability_mode: 'order', is_available_today: true, stock_status: 'available', options_json: ['Avec piment à part', 'Sans piment'], image_url: '/images/plats/soumbala-poulet.jpg', image_quadrant: 'quad-full', description: 'Riz parfumé au soumbala traditionnel servi avec poulet doré et sauce pimentée.', display_order: 54 }
 ];
 
 function isTraditionalDishName(name: string): boolean {
@@ -404,7 +407,7 @@ export function invalidateMenuHistoryCache() {
   global._menuHistoryCache = undefined;
 }
 
-const CURRENT_SCHEMA_VERSION = 18;
+const CURRENT_SCHEMA_VERSION = 19;
 
 export async function ensureNeonSchema() {
   const sql = getNeonClient();
@@ -559,6 +562,7 @@ export async function ensureNeonSchema() {
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS poisson_braise_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS daily_always_ready_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS phones_update_v1 BOOLEAN DEFAULT FALSE`;
+      await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS new_dishes_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS open_time VARCHAR(5) DEFAULT '07:00'`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS close_time VARCHAR(5) DEFAULT '23:00'`;
 
@@ -586,7 +590,7 @@ export async function ensureNeonSchema() {
       await sql`CREATE INDEX IF NOT EXISTS admin_audit_logs_action_idx ON admin_audit_logs(action, created_at DESC)`;
 
       // Initialisation unique de la galerie photos (ne réinsère jamais les photos si l'admin les supprime ensuite)
-      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1, menu_group_v1, categories_reorg_v1, real_images_lot_f1_v1, real_images_lot_f2_v1, poisson_braise_v1, daily_always_ready_v1, phones_update_v1 FROM restaurant_settings WHERE id = 1`;
+      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1, menu_group_v1, categories_reorg_v1, real_images_lot_f1_v1, real_images_lot_f2_v1, poisson_braise_v1, daily_always_ready_v1, phones_update_v1, new_dishes_v1 FROM restaurant_settings WHERE id = 1`;
       const isGalleryInit = Boolean(settingsInitRows[0]?.gallery_initialized);
       const isDailyCleanupDone = Boolean(settingsInitRows[0]?.daily_menu_cleanup_v1);
       const isMenuSplitDone = Boolean(settingsInitRows[0]?.menu_split_v1);
@@ -604,6 +608,7 @@ export async function ensureNeonSchema() {
       const isPoissonBraiseV1Done = Boolean(settingsInitRows[0]?.poisson_braise_v1);
       const isDailyAlwaysReadyDone = Boolean(settingsInitRows[0]?.daily_always_ready_v1);
       const isPhonesUpdateV1Done = Boolean(settingsInitRows[0]?.phones_update_v1);
+      const isNewDishesV1Done = Boolean(settingsInitRows[0]?.new_dishes_v1);
       if (!isDailyCleanupDone) {
         await sql`
           UPDATE dishes
@@ -1072,6 +1077,35 @@ export async function ensureNeonSchema() {
           WHERE id = 1
         `;
         global._settingsCache = undefined;
+      }
+      if (!isNewDishesV1Done) {
+        const newSlugs = new Set(['donkounou', 'nems', 'riz-soumbala-poulet']);
+        for (const d of INITIAL_DISHES) {
+          if (!newSlugs.has(d.slug)) continue;
+          await sql`
+            INSERT INTO dishes (slug, name, category, price, availability_mode, daily_section, is_available_today, stock_status, options_json, image_url, image_quadrant, description, display_order)
+            VALUES (${d.slug}, ${d.name}, ${d.category}, ${d.price}, ${d.availability_mode}, ${d.daily_section ?? null}, ${d.is_available_today}, ${d.stock_status}, ${JSON.stringify(d.options_json)}::jsonb, ${d.image_url}, ${d.image_quadrant}, ${d.description}, ${d.display_order})
+            ON CONFLICT (slug) DO UPDATE
+            SET name = EXCLUDED.name,
+                category = EXCLUDED.category,
+                price = EXCLUDED.price,
+                availability_mode = EXCLUDED.availability_mode,
+                daily_section = EXCLUDED.daily_section,
+                options_json = EXCLUDED.options_json,
+                image_url = EXCLUDED.image_url,
+                image_quadrant = EXCLUDED.image_quadrant,
+                description = EXCLUDED.description,
+                display_order = EXCLUDED.display_order
+          `;
+        }
+        await sql`
+          UPDATE dishes
+          SET options_json = '["Avec crudités"]'::jsonb,
+              description = 'Poisson entier frais mariné aux épices maison et braisé au charbon, servi avec crudités.'
+          WHERE slug = 'poisson-braise'
+        `;
+        await sql`UPDATE restaurant_settings SET new_dishes_v1 = TRUE WHERE id = 1`;
+        global._dishesCache = undefined;
       }
       if (!isGalleryInit) {
         const galCountRows = await sql`SELECT COUNT(*)::int AS cnt FROM restaurant_gallery`;
