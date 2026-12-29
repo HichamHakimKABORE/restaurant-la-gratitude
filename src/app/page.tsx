@@ -355,7 +355,7 @@ export default function AccueilClientPage() {
           ) : visibleGridDishes.length === 0 ? (
             <div className="p-6 rounded-xl bg-amber-50 border border-amber-200 text-center text-xs text-stone-700 space-y-2">
               <p className="font-extrabold text-[#881313]">
-                Aucun plat ne correspond à votre recherche dans cette catégorie.
+                Aucun plat ne correspond à votre recherche dans la carte.
               </p>
               <button
                 type="button"
