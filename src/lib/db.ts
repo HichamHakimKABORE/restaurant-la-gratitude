@@ -136,15 +136,10 @@ export const INITIAL_DISHES: Dish[] = [
   { id: 12, slug: 'alloco', name: 'Alloco doré', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Avec sauce piment', 'Sans piment'], image_url: '/images/plats/alloco.jpg', image_quadrant: 'quad-full', description: 'Bananes plantains mûres frites accompagnées de piment.', display_order: 12 },
   { id: 13, slug: 'pommes-sautees', name: 'Pommes sautées', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['À l’ail & persil', 'Nature'], image_url: '/images/plats/pommes-sautees.jpg', image_quadrant: 'quad-full', description: 'Pommes de terre sautées à l’ail et fines herbes.', display_order: 13 },
   { id: 14, slug: 'frites', name: 'Assiette de Frites', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Ketchup / Mayonnaise', 'Nature'], image_url: '/images/plats/frites.jpg', image_quadrant: 'quad-full', description: 'Frites croustillantes dorées maison.', display_order: 14 },
-  { id: 15, slug: 'omelette-gratitude', name: 'Omelette Gratitude', category: 'Plats', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Baveuse', 'Bien cuite'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Omelette signature du Chef richement garnie.', display_order: 15 },
-  { id: 16, slug: 'omelette-jambon-fromage', name: 'Omelette jambon fromage', category: 'Plats', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec pain baguette', 'Bien cuite'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Omelette moelleuse garnie de jambon et fromage fondant.', display_order: 16 },
-  { id: 17, slug: 'omelette-espagnole', name: 'Omelette espagnole chorizo', category: 'Plats', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Au chorizo doux', 'Au chorizo fort'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Omelette généreuse au chorizo, poivrons et oignons.', display_order: 17 },
+  { id: 15, slug: 'omelette-garnie', name: 'Omelette garnie (au choix)', category: 'Plats', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Omelette Gratitude', 'Omelette jambon fromage', 'Omelette espagnole chorizo'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Omelette généreuse préparée au choix : Gratitude, jambon fromage ou espagnole chorizo.', display_order: 15 },
   { id: 18, slug: 'omelette-nature', name: 'Omelette nature', category: 'Plats', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Oignons & tomates', 'Nature simple'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Omelette classique aux œufs frais.', display_order: 18 },
-  { id: 19, slug: 'sandwich-gratitude', name: 'Sandwich Gratitude', category: 'Plats', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Complet', 'Sans mayonnaise'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Sandwich complet spécial La Gratitude.', display_order: 19 },
-  { id: 20, slug: 'sandwich-poisson', name: 'Sandwich Poisson', category: 'Plats', price: 500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment', 'Sans piment'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Baguette garnie au poisson savoureux.', display_order: 20 },
-  { id: 21, slug: 'sandwich-viande', name: 'Sandwich Viande', category: 'Plats', price: 500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment', 'Sans piment'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Baguette garnie à la viande grillée.', display_order: 21 },
-  { id: 39, slug: 'sandwich-compose', name: 'Sandwich Composé', category: 'Plats', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Complet', 'Sans mayonnaise'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Sandwich frais aux crudités composées et œuf.', display_order: 22 },
-  { id: 40, slug: 'sandwich-fromage', name: 'Sandwich Fromage', category: 'Plats', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec crudités', 'Simple'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Sandwich généreux au fromage fondant.', display_order: 23 },
+  { id: 19, slug: 'sandwich-1000', name: 'Sandwich spécial (au choix)', category: 'Plats', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Sandwich Gratitude', 'Sandwich Composé', 'Sandwich Fromage'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Baguette garnie au choix : Gratitude, Composé ou Fromage.', display_order: 19 },
+  { id: 20, slug: 'sandwich-500', name: 'Sandwich classique (au choix)', category: 'Plats', price: 500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Sandwich Poisson', 'Sandwich Viande'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Baguette chaude garnie au choix : Poisson ou Viande.', display_order: 20 },
   { id: 22, slug: 'cafe-espresso', name: 'Café Espresso', category: 'Boissons', price: 750, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Court', 'Allongé'], image_url: '/images/plats/cafe-espresso.jpg', image_quadrant: 'quad-full', description: 'Café espresso intense fraîchement extrait.', display_order: 24 },
   { id: 23, slug: 'cappuccino', name: 'Cappuccino', category: 'Boissons', price: 500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec sucre', 'Sans sucre'], image_url: '/images/plats/cappuccino.jpg', image_quadrant: 'quad-full', description: 'Café espresso coiffé d’une mousse de lait onctueuse.', display_order: 25 },
   { id: 24, slug: 'the-lipton', name: 'Thé Lipton', category: 'Boissons', price: 300, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Citron', 'Menthe', 'Nature'], image_url: '/images/plats/the-lipton.jpg', image_quadrant: 'quad-full', description: 'Thé chaud Lipton servi au choix citron, menthe ou nature.', display_order: 26 },
@@ -360,7 +355,7 @@ export function invalidateMenuHistoryCache() {
   global._menuHistoryCache = undefined;
 }
 
-const CURRENT_SCHEMA_VERSION = 11;
+const CURRENT_SCHEMA_VERSION = 12;
 
 export async function ensureNeonSchema() {
   const sql = getNeonClient();
@@ -508,6 +503,7 @@ export async function ensureNeonSchema() {
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_c_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_d_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_e_v1 BOOLEAN DEFAULT FALSE`;
+      await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS menu_group_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS open_time VARCHAR(5) DEFAULT '07:00'`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS close_time VARCHAR(5) DEFAULT '23:00'`;
 
@@ -535,7 +531,7 @@ export async function ensureNeonSchema() {
       await sql`CREATE INDEX IF NOT EXISTS admin_audit_logs_action_idx ON admin_audit_logs(action, created_at DESC)`;
 
       // Initialisation unique de la galerie photos (ne réinsère jamais les photos si l'admin les supprime ensuite)
-      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1 FROM restaurant_settings WHERE id = 1`;
+      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1, menu_group_v1 FROM restaurant_settings WHERE id = 1`;
       const isGalleryInit = Boolean(settingsInitRows[0]?.gallery_initialized);
       const isDailyCleanupDone = Boolean(settingsInitRows[0]?.daily_menu_cleanup_v1);
       const isMenuSplitDone = Boolean(settingsInitRows[0]?.menu_split_v1);
@@ -546,6 +542,7 @@ export async function ensureNeonSchema() {
       const isRealImagesLotCDone = Boolean(settingsInitRows[0]?.real_images_lot_c_v1);
       const isRealImagesLotDDone = Boolean(settingsInitRows[0]?.real_images_lot_d_v1);
       const isRealImagesLotEDone = Boolean(settingsInitRows[0]?.real_images_lot_e_v1);
+      const isMenuGroupV1Done = Boolean(settingsInitRows[0]?.menu_group_v1);
       if (!isDailyCleanupDone) {
         await sql`
           UPDATE dishes
@@ -877,6 +874,32 @@ export async function ensureNeonSchema() {
              OR LOWER(name) LIKE '%nescaf%'
         `;
         await sql`UPDATE restaurant_settings SET real_images_lot_e_v1 = TRUE WHERE id = 1`;
+        global._dishesCache = undefined;
+      }
+      if (!isMenuGroupV1Done) {
+        await sql`
+          DELETE FROM dishes
+          WHERE slug IN (
+            'omelette-gratitude',
+            'omelette-jambon-fromage',
+            'omelette-espagnole',
+            'sandwich-gratitude',
+            'sandwich-compose',
+            'sandwich-fromage',
+            'sandwich-poisson',
+            'sandwich-viande'
+          )
+        `;
+        const groupedSlugs = new Set(['omelette-garnie', 'sandwich-1000', 'sandwich-500']);
+        for (const d of INITIAL_DISHES) {
+          if (!groupedSlugs.has(d.slug)) continue;
+          await sql`
+            INSERT INTO dishes (slug, name, category, price, availability_mode, daily_section, is_available_today, stock_status, options_json, image_url, image_quadrant, description, display_order)
+            VALUES (${d.slug}, ${d.name}, ${d.category}, ${d.price}, ${d.availability_mode}, ${d.daily_section ?? null}, ${d.is_available_today}, ${d.stock_status}, ${JSON.stringify(d.options_json)}::jsonb, ${d.image_url}, ${d.image_quadrant}, ${d.description}, ${d.display_order})
+            ON CONFLICT (slug) DO NOTHING
+          `;
+        }
+        await sql`UPDATE restaurant_settings SET menu_group_v1 = TRUE WHERE id = 1`;
         global._dishesCache = undefined;
       }
       if (!isGalleryInit) {
