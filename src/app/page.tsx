@@ -21,12 +21,41 @@ const CATEGORY_TABS = [
   { key: 'Boissons', label: 'Boissons', img: '/images/dishes_grid_4.jpg', quad: 'quad-tr' }
 ];
 
+const VALID_HOME_CATS = new Set(CATEGORY_TABS.map(t => t.key));
+
 export default function AccueilClientPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('Tous');
   const [homeSearch, setHomeSearch] = useState<string>('');
   const [currentSlideIdx, setCurrentSlideIdx] = useState<number>(0);
   const [isOpenNow, setIsOpenNow] = useState<boolean>(true);
   const { dishes, loadingDishes, settings, openDishSelector } = useCart();
+
+  useEffect(() => {
+    try {
+      const savedCat = sessionStorage.getItem('gratitude_home_cat_v1');
+      if (savedCat && VALID_HOME_CATS.has(savedCat)) {
+        setSelectedCategory(savedCat);
+      }
+      const savedSearch = sessionStorage.getItem('gratitude_home_search_v1');
+      if (typeof savedSearch === 'string') {
+        setHomeSearch(savedSearch);
+      }
+    } catch {}
+  }, []);
+
+  const handleSelectHomeCategory = (cat: string) => {
+    setSelectedCategory(cat);
+    try {
+      sessionStorage.setItem('gratitude_home_cat_v1', cat);
+    } catch {}
+  };
+
+  const handleHomeSearchChange = (value: string) => {
+    setHomeSearch(value);
+    try {
+      sessionStorage.setItem('gratitude_home_search_v1', value);
+    } catch {}
+  };
 
   // Vérification de l'ouverture actuelle selon les horaires configurés dans Paramètres (Ouagadougou : UTC+0)
   // Calculée côté client dans useEffect pour éviter tout écart d'hydratation SSR/Client.
@@ -262,14 +291,14 @@ export default function AccueilClientPage() {
                 <input
                   type="text"
                   value={homeSearch}
-                  onChange={e => setHomeSearch(e.target.value)}
+                  onChange={e => handleHomeSearchChange(e.target.value)}
                   placeholder="Rechercher un plat, pizza..."
                   className="w-full pl-3 pr-7 py-1.5 rounded-xl border border-stone-300 bg-stone-50 text-xs font-medium"
                 />
                 {homeSearch && (
                   <button
                     type="button"
-                    onClick={() => setHomeSearch('')}
+                    onClick={() => handleHomeSearchChange('')}
                     className="touch-manipulation absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 flex items-center justify-center"
                     title="Effacer la recherche"
                   >
@@ -291,7 +320,7 @@ export default function AccueilClientPage() {
                 <button
                   key={tab.key}
                   type="button"
-                  onClick={() => setSelectedCategory(tab.key)}
+                  onClick={() => handleSelectHomeCategory(tab.key)}
                   className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition shrink-0 ${
                     isActive
                       ? 'bg-gradient-to-b from-[#fef08a] to-[#eab308] border-[#b45309] text-[#2b1810] font-extrabold shadow-sm'
@@ -319,8 +348,8 @@ export default function AccueilClientPage() {
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedCategory('Tous');
-                  setHomeSearch('');
+                  handleSelectHomeCategory('Tous');
+                  handleHomeSearchChange('');
                 }}
                 className="px-3.5 py-1.5 rounded-lg bg-[#881313] text-white font-extrabold text-xs shadow"
               >

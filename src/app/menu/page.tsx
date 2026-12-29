@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ClientShell from '@/components/ClientShell';
 import { useCart, formatCFA } from '@/components/CartContext';
 import { PhoneIcon, CloseIcon } from '@/components/Icons';
@@ -19,10 +19,39 @@ const CATEGORY_TABS = [
   { key: 'Boissons', label: 'Boissons', img: '/images/dishes_grid_4.jpg', quad: 'quad-tr' }
 ];
 
+const VALID_MENU_CATS = new Set(CATEGORY_TABS.map(t => t.key));
+
 export default function NotreMenuPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('Tous');
   const [search, setSearch] = useState('');
   const { dishes, settings, openDishSelector } = useCart();
+
+  useEffect(() => {
+    try {
+      const savedCat = sessionStorage.getItem('gratitude_menu_cat_v1');
+      if (savedCat && VALID_MENU_CATS.has(savedCat)) {
+        setSelectedCategory(savedCat);
+      }
+      const savedSearch = sessionStorage.getItem('gratitude_menu_search_v1');
+      if (typeof savedSearch === 'string') {
+        setSearch(savedSearch);
+      }
+    } catch {}
+  }, []);
+
+  const handleSelectCategory = (cat: string) => {
+    setSelectedCategory(cat);
+    try {
+      sessionStorage.setItem('gratitude_menu_cat_v1', cat);
+    } catch {}
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    try {
+      sessionStorage.setItem('gratitude_menu_search_v1', value);
+    } catch {}
+  };
 
   const phoneList = formatPhoneList(settings.phone, settings.phone_2);
 
@@ -60,14 +89,14 @@ export default function NotreMenuPage() {
             <input
               type="text"
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={e => handleSearchChange(e.target.value)}
               placeholder="Rechercher un plat, pizza, poulet..."
               className="w-full pl-3 pr-8 py-1.5 sm:py-2 rounded-xl border border-stone-300 bg-stone-50 text-xs sm:text-sm"
             />
             {search && (
               <button
                 type="button"
-                onClick={() => setSearch('')}
+                onClick={() => handleSearchChange('')}
                 className="touch-manipulation absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-stone-200 hover:bg-stone-300 text-stone-700 flex items-center justify-center"
                 title="Effacer la recherche"
               >
@@ -85,7 +114,7 @@ export default function NotreMenuPage() {
               <button
                 key={tab.key}
                 type="button"
-                onClick={() => setSelectedCategory(tab.key)}
+                onClick={() => handleSelectCategory(tab.key)}
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition shrink-0 ${
                   isActive
                     ? 'bg-gradient-to-b from-[#fef08a] to-[#eab308] border-[#b45309] text-[#2b1810] font-extrabold shadow-sm'
@@ -113,8 +142,8 @@ export default function NotreMenuPage() {
             <button
               type="button"
               onClick={() => {
-                setSelectedCategory('Tous');
-                setSearch('');
+                handleSelectCategory('Tous');
+                handleSearchChange('');
               }}
               className="px-4 py-2 rounded-xl bg-[#881313] text-white font-extrabold text-xs shadow"
             >

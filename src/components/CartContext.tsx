@@ -53,30 +53,53 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [selectionList, setSelectionList] = useState<CartItem[]>([]);
   const [selectionExpanded, setSelectionExpanded] = useState<boolean>(false);
   const lastLocalWriteRef = useRef<number>(0);
+  const lastFetchAtRef = useRef<number>(0);
+  const dishesCacheHydratedRef = useRef<boolean>(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Toute modification locale (Admin) marque l'heure d'écriture pour qu'un ancien
-  // rafraîchissement automatique en cours n'écrase pas les cases cochées à l'instant.
-  const setDishes: React.Dispatch<React.SetStateAction<Dish[]>> = value => {
-    lastLocalWriteRef.current = Date.now();
-    setDishesState(value);
-  };
-
-  // Cache léger : les photos Base64 (très lourdes) ne sont pas stockées dans sessionStorage
-  // pour éviter de saturer la mémoire du navigateur (limite d'environ 5 Mo).
-  useEffect(() => {
+  const persistDishesCache = (list: Dish[]) => {
     try {
-      const lightCache = dishes.map(d => ({
+      const lightCache = list.map(d => ({
         ...d,
         image_url: d.image_url?.startsWith('data:') ? '/images/dishes_grid_1.jpg' : d.image_url,
         image_quadrant: d.image_url?.startsWith('data:') ? 'quad-tl' : d.image_quadrant
       }));
       sessionStorage.setItem('gratitude_dishes_cache_v3', JSON.stringify(lightCache));
     } catch {}
+  };
+
+  // Toute modification locale (Admin) marque l'heure d'écriture pour qu'un ancien
+  // rafraîchissement automatique en cours n'écrase pas les cases cochées à l'instant.
+  const setDishes: React.Dispatch<React.SetStateAction<Dish[]>> = value => {
+    lastLocalWriteRef.current = Date.now();
+    dishesCacheHydratedRef.current = true;
+    setDishesState(value);
+  };
+
+  // Sauvegarde le cache uniquement après le premier chargement réel (cache lu ou API reçue),
+  // afin de ne JAMAIS écraser les vraies données mémorisées par INITIAL_DISHES au moment du F5.
+  useEffect(() => {
+    if (!dishesCacheHydratedRef.current) return;
+    persistDishesCache(dishes);
   }, [dishes]);
+
+  const refreshSettings = async () => {
+    try {
+      const res = await fetch('/api/settings', { cache: 'no-store' });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (d?.settings) {
+        setSettings(d.settings);
+        try {
+          sessionStorage.setItem('gratitude_settings_cache_v1', JSON.stringify(d.settings));
+        } catch {}
+      }
+    } catch {}
+  };
 
   const refreshDishes = async () => {
     const startedAt = Date.now();
+    lastFetchAtRef.current = startedAt;
     try {
       const res = await fetch('/api/dishes', { cache: 'no-store' });
       if (!res.ok) return;
@@ -84,7 +107,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       // Ignore une réponse partie avant (ou juste autour) d'une modification Admin locale
       if (lastLocalWriteRef.current >= startedAt - 3000) return;
       if (Array.isArray(data.dishes) && data.dishes.length > 0) {
+        dishesCacheHydratedRef.current = true;
         setDishesState(data.dishes);
+        persistDishesCache(data.dishes);
       }
     } catch {} finally {
       setLoadingDishes(false);
@@ -100,17 +125,31 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       sessionStorage.removeItem('gratitude_dishes_cache');
       const cachedDishes = sessionStorage.getItem('gratitude_dishes_cache_v3');
       if (cachedDishes) {
-        setDishesState(JSON.parse(cachedDishes));
-        setLoadingDishes(false);
+        const parsed = JSON.parse(cachedDishes);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          dishesCacheHydratedRef.current = true;
+          setDishesState(parsed);
+          setLoadingDishes(false);
+        }
+      }
+      const cachedSettings = sessionStorage.getItem('gratitude_settings_cache_v1');
+      if (cachedSettings) {
+        const parsedSettings = JSON.parse(cachedSettings);
+        if (parsedSettings && typeof parsedSettings === 'object') {
+          setSettings(parsedSettings);
+        }
       }
     } catch {}
 
     refreshDishes();
+    refreshSettings();
 
-    // Rafraîchissement automatique silencieux quand le client revient sur l'onglet ou toutes les 60 secondes
+    // Rafraîchissement automatique silencieux quand le client revient sur l'onglet
+    // (avec un délai minimum de 15 s pour éviter des appels répétés) ou toutes les 60 secondes.
     const onVisibilityOrFocus = () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && Date.now() - lastFetchAtRef.current >= 15_000) {
         refreshDishes();
+        refreshSettings();
       }
     };
     window.addEventListener('focus', onVisibilityOrFocus);
@@ -118,18 +157,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const pollTimer = setInterval(() => {
       if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
         refreshDishes();
+        refreshSettings();
       }
     }, 60000);
-
-    // Chargement des paramètres dynamiques du restaurant (/api/settings)
-    fetch('/api/settings', { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : null))
-      .then(d => {
-        if (d?.settings) {
-          setSettings(d.settings);
-        }
-      })
-      .catch(() => {});
 
     return () => {
       window.removeEventListener('focus', onVisibilityOrFocus);

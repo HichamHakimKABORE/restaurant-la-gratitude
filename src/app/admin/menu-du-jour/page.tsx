@@ -64,7 +64,8 @@ export default function AdminMenuDuJourPage() {
 
       if (res.status === 401) {
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        const next = `${window.location.pathname}${window.location.search}`;
+        router.push(`/admin/login?next=${encodeURIComponent(next)}`);
         return;
       }
 
@@ -103,7 +104,7 @@ export default function AdminMenuDuJourPage() {
       if (res.status === 401) {
         setDishes(prevDishes);
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       const data = await res.json().catch(() => ({}));
@@ -142,7 +143,7 @@ export default function AdminMenuDuJourPage() {
       if (res.status === 401) {
         setDishes(prevDishes);
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       const data = await res.json().catch(() => ({}));
@@ -201,7 +202,7 @@ export default function AdminMenuDuJourPage() {
       if (res.status === 401) {
         setDishes(prevDishes);
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       const data = await res.json().catch(() => ({}));

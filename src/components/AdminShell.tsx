@@ -36,6 +36,8 @@ export default function AdminShell({
     return null;
   });
   const [loggingOut, setLoggingOut] = useState(false);
+  const [authNetworkError, setAuthNetworkError] = useState(false);
+  const [authRetryKey, setAuthRetryKey] = useState(0);
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   const activePath = pendingPath && pendingPath !== pathname ? pendingPath : pathname;
 
@@ -46,6 +48,7 @@ export default function AdminShell({
   // Isolation stricte de l'espace Admin : vérification systématique de la session auprès du serveur
   useEffect(() => {
     let cancelled = false;
+    setAuthNetworkError(false);
     fetch('/api/auth', { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : { authenticated: false }))
       .then(d => {
@@ -53,7 +56,15 @@ export default function AdminShell({
         if (d.authenticated === false) {
           cachedAdminAuth = null;
           setAuthorized(false);
-          router.push('/admin/login');
+          const nextPath =
+            typeof window !== 'undefined'
+              ? `${window.location.pathname}${window.location.search}`
+              : pathname;
+          const safeNext =
+            nextPath && nextPath.startsWith('/admin') && nextPath !== '/admin/login'
+              ? `?next=${encodeURIComponent(nextPath)}`
+              : '';
+          router.push(`/admin/login${safeNext}`);
         } else {
           const isDbOk = d.database_connected !== false;
           cachedAdminAuth = { dbConnected: isDbOk, ts: Date.now() };
@@ -63,14 +74,16 @@ export default function AdminShell({
       })
       .catch(() => {
         if (cancelled) return;
-        cachedAdminAuth = null;
-        setAuthorized(false);
-        router.push('/admin/login');
+        // En cas de coupure réseau temporaire sur téléphone, ne pas éjecter l'admin vers le login :
+        // on propose de réessayer tout en gardant la page actuelle.
+        if (authorized === true) return;
+        setAuthNetworkError(true);
       });
     return () => {
       cancelled = true;
     };
-  }, [router]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router, pathname, authRetryKey]);
 
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -131,12 +144,32 @@ export default function AdminShell({
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#f3e7d7] text-[#2b1810] p-4">
         <div className="bg-white/95 backdrop-blur-sm rounded-2xl border-2 border-[#881313] p-8 shadow-xl max-w-sm w-full text-center space-y-3">
-          <div className="font-extrabold text-sm text-[#881313]">
-            Contrôle des autorisations...
-          </div>
-          <p className="text-xs text-stone-600">
-            Vérification de la session auprès du serveur sécurisé.
-          </p>
+          {authNetworkError ? (
+            <>
+              <div className="font-extrabold text-sm text-[#881313]">
+                Connexion réseau interrompue
+              </div>
+              <p className="text-xs text-stone-600">
+                Impossible de vérifier votre session pour le moment. Vérifiez votre connexion Internet puis réessayez.
+              </p>
+              <button
+                type="button"
+                onClick={() => setAuthRetryKey(k => k + 1)}
+                className="touch-manipulation px-4 py-2 rounded-xl bg-[#881313] hover:bg-[#680e0e] text-white font-extrabold text-xs shadow transition"
+              >
+                Réessayer
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="font-extrabold text-sm text-[#881313]">
+                Contrôle des autorisations...
+              </div>
+              <p className="text-xs text-stone-600">
+                Vérification de la session auprès du serveur sécurisé.
+              </p>
+            </>
+          )}
         </div>
       </div>
     );

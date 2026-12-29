@@ -78,7 +78,8 @@ export default function AdminPlatsPage() {
       if (res.status === 401) {
         setDishes(prevDishes);
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        const next = `${window.location.pathname}${window.location.search}`;
+        router.push(`/admin/login?next=${encodeURIComponent(next)}`);
         return;
       }
       const data = await res.json().catch(() => ({}));
@@ -143,7 +144,7 @@ export default function AdminPlatsPage() {
       });
       if (res.status === 401) {
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       const data = await res.json().catch(() => ({}));
@@ -156,7 +157,7 @@ export default function AdminPlatsPage() {
     } catch (e: unknown) {
       if (e instanceof UploadImageError && e.status === 401) {
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       const msg = e instanceof Error ? e.message : 'Erreur lors du chargement de la photo';
@@ -174,7 +175,7 @@ export default function AdminPlatsPage() {
       const res = await fetch(`/api/dishes?id=${id}`, { method: 'DELETE' });
       if (res.status === 401) {
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       const data = await res.json().catch(() => ({}));
@@ -264,7 +265,7 @@ export default function AdminPlatsPage() {
         });
         if (res.status === 401) {
           showToast('Session expirée. Veuillez vous reconnecter.');
-          router.push('/admin/login');
+          router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
           return;
         }
         const data = await res.json().catch(() => ({}));
@@ -301,7 +302,7 @@ export default function AdminPlatsPage() {
       });
       if (res.status === 401) {
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       const data = await res.json().catch(() => ({}));
@@ -317,7 +318,7 @@ export default function AdminPlatsPage() {
     } catch (err: unknown) {
       if (err instanceof UploadImageError && err.status === 401) {
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       showToast(err instanceof Error ? err.message : 'Erreur réseau lors de l’enregistrement.');

@@ -23,7 +23,8 @@ export default function AdminRapportMenusPage() {
     try {
       const res = await fetch('/api/menu-reports', { cache: 'no-store' });
       if (res.status === 401) {
-        router.push('/admin/login');
+        const next = `${window.location.pathname}${window.location.search}`;
+        router.push(`/admin/login?next=${encodeURIComponent(next)}`);
         return;
       }
       if (!res.ok) {
@@ -44,6 +45,7 @@ export default function AdminRapportMenusPage() {
 
   useEffect(() => {
     fetchReports();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const displayedReports = useMemo(() => {
@@ -87,7 +89,7 @@ export default function AdminRapportMenusPage() {
       });
       if (res.status === 401) {
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       const data = await res.json().catch(() => ({}));
@@ -147,7 +149,7 @@ export default function AdminRapportMenusPage() {
 
       if (res.status === 401) {
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       const data = await res.json().catch(() => ({}));

@@ -103,6 +103,7 @@ export default function AdminGaleriePage() {
         clearTimeout(reorderTimerRef.current);
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -168,7 +169,7 @@ export default function AdminGaleriePage() {
       });
       if (res.status === 401) {
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       const data = await res.json().catch(() => ({}));
@@ -196,7 +197,7 @@ export default function AdminGaleriePage() {
     } catch (err: unknown) {
       if (err instanceof UploadImageError && err.status === 401) {
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       showToast(err instanceof Error ? err.message : 'Erreur lors de l’envoi de la photo.');
@@ -217,7 +218,7 @@ export default function AdminGaleriePage() {
       if (res.status === 401) {
         syncGalleryCache(prevImages);
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       const data = await res.json().catch(() => ({}));
@@ -270,7 +271,7 @@ export default function AdminGaleriePage() {
           }
           lastSavedImagesRef.current = null;
           showToast('Session expirée. Veuillez vous reconnecter.');
-          router.push('/admin/login');
+          router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
           return;
         }
         const data = await res.json().catch(() => ({}));
@@ -341,7 +342,7 @@ export default function AdminGaleriePage() {
       if (res.status === 401) {
         syncGalleryCache(prevImages);
         showToast('Session expirée. Veuillez vous reconnecter.');
-        router.push('/admin/login');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       const data = await res.json().catch(() => ({}));

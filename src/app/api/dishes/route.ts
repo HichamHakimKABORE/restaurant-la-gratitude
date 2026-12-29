@@ -108,7 +108,7 @@ export async function GET() {
           source: 'cache',
           dishes: global._dishesCache.data
         },
-        { headers: { 'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30' } }
+        { headers: { 'Cache-Control': 'no-store, must-revalidate' } }
       );
     }
 
@@ -137,7 +137,7 @@ export async function GET() {
       global._dishesCache = { data: rows, ts: Date.now(), date: todayStr };
       return NextResponse.json(
         { source: 'neon', dishes: rows },
-        { headers: { 'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30' } }
+        { headers: { 'Cache-Control': 'no-store, must-revalidate' } }
       );
     }
     return NextResponse.json({ source: 'memory', dishes: getMemoryDishes() });
