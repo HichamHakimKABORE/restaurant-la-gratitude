@@ -65,7 +65,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<string | null>(null);
   const [modalDish, setModalDish] = useState<Dish | null>(null);
   const [selectedOpt, setSelectedOpt] = useState<string>('');
-  const [modalQty, setModalQty] = useState<number>(1);
   const lastLocalWriteRef = useRef<number>(0);
   const lastFetchAtRef = useRef<number>(0);
   const dishesCacheHydratedRef = useRef<boolean>(false);
@@ -222,12 +221,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const useButtons = hasSelectableDishOptions(dish);
     setModalDish(dish);
     setSelectedOpt(useButtons && opts.length > 0 ? opts[0] : '');
-    setModalQty(1);
   };
 
   const activeWhatsApp = activeLocation.whatsapp;
 
-  const getWhatsAppDirectUrl = (dish: Dish, opt: string, qty: number) => {
+  const getWhatsAppDirectUrl = (dish: Dish, opt: string) => {
     const modeLabel =
       dish.availability_mode === 'daily'
         ? 'Menu du Jour'
@@ -235,8 +233,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const lines = [
       `Bonjour *${activeLocation.label}*,`,
       `Je souhaite commander :`,
-      `- *${qty}x ${dish.name}*${opt ? ` (${opt})` : ''} — ${formatCFA(dish.price * qty)} [${modeLabel}]`,
-      `*Total estimé : ${formatCFA(dish.price * qty)}*`,
+      `- *${dish.name}*${opt ? ` (${opt})` : ''} — ${formatCFA(dish.price)} [${modeLabel}]`,
       `Merci de me confirmer la disponibilité.`
     ];
     return `https://wa.me/${activeWhatsApp}?text=${encodeURIComponent(lines.join('\n'))}`;
@@ -410,32 +407,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                   </p>
                 ))}
 
-              {/* Quantité et total estimé */}
-              <div className="flex items-center justify-between gap-2 bg-[#fdf5e8] px-3 py-1.5 rounded-xl border border-[#dec6a7] text-xs">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    aria-label="Diminuer la quantité"
-                    onClick={() => setModalQty(q => Math.max(1, q - 1))}
-                    className="w-7 h-7 rounded-lg bg-white border border-[#dec6a7] font-extrabold text-sm text-stone-700 flex items-center justify-center active:scale-95"
-                  >
-                    −
-                  </button>
-                  <span className="font-extrabold text-sm w-5 text-center">{modalQty}</span>
-                  <button
-                    type="button"
-                    aria-label="Augmenter la quantité"
-                    onClick={() => setModalQty(q => q + 1)}
-                    className="w-7 h-7 rounded-lg bg-white border border-[#dec6a7] font-extrabold text-sm text-[#881313] flex items-center justify-center active:scale-95"
-                  >
-                    +
-                  </button>
-                </div>
-                <span className="font-extrabold text-sm text-[#881313] whitespace-nowrap">
-                  Total : {formatCFA(modalDish.price * modalQty)}
-                </span>
-              </div>
-
               {/* Choix de la localité + commande directe (WhatsApp et appel pour le site choisi) */}
               <div className="space-y-2 pt-1.5 border-t border-stone-200">
                 <div className="flex items-center gap-1.5">
@@ -464,7 +435,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 </div>
 
                 <a
-                  href={getWhatsAppDirectUrl(modalDish, selectedOpt, modalQty)}
+                  href={getWhatsAppDirectUrl(modalDish, selectedOpt)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="touch-manipulation w-full py-2.5 px-3 rounded-xl bg-[#16a34a] hover:bg-[#15803d] active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 whitespace-nowrap transition"
