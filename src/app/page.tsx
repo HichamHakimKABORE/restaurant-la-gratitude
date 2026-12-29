@@ -387,23 +387,6 @@ export default function AccueilClientPage() {
                         className={`w-full h-full dish-photo ${dish.image_quadrant}`}
                         style={{ backgroundImage: `url('${safeCssImageUrl(dish.image_url)}')` }}
                       />
-                      {dish.availability_mode === 'daily' && (
-                        <span
-                          className={`absolute top-1 left-1 px-1.5 py-0.5 rounded-full font-extrabold text-[9px] shadow-sm whitespace-nowrap ${
-                            dish.is_available_today
-                              ? dish.stock_status === 'low'
-                                ? 'bg-amber-400 text-[#2b1810]'
-                                : 'bg-emerald-600 text-white'
-                              : 'bg-stone-800/85 text-stone-200'
-                          }`}
-                        >
-                          {dish.is_available_today
-                            ? dish.stock_status === 'low'
-                              ? 'Presque fini'
-                              : 'Prêt'
-                            : 'Non préparé'}
-                        </span>
-                      )}
                     </div>
 
                     <div className="p-1.5 sm:p-2 space-y-0.5">
@@ -450,6 +433,9 @@ export default function AccueilClientPage() {
           </div>
 
           <div className="p-3 space-y-2 max-h-[520px] overflow-y-auto">
+            <p className="text-[10px] text-stone-600 bg-amber-100/70 border border-amber-200 rounded-lg px-2.5 py-1 text-center font-semibold">
+              Disponibilité confirmée immédiatement par appel ou WhatsApp.
+            </p>
             {loadingDishes ? (
               <div className="p-4 text-center text-xs text-stone-500">
                 Chargement du Menu du Jour...

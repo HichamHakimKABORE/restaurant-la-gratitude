@@ -131,29 +131,29 @@ export const INITIAL_SETTINGS: RestaurantSettings = {
 };
 
 export const INITIAL_DISHES: Dish[] = [
-  // MENUS DU JOUR (À COCHER PAR L'ADMIN CHAQUE MATIN — AUCUN PLAT COCHÉ PAR DÉFAUT TANT QUE L'ADMIN N'ACTUALISE PAS)
-  { id: 1, slug: 'riz-gras', name: 'Riz gras', category: 'Riz & Tô', price: 1000, availability_mode: 'daily', daily_section: 'riz', is_available_today: false, stock_status: 'soldout', options_json: ['Simple', 'Avec piment', 'Sans piment'], image_url: '/images/plats/riz-gras.jpg', image_quadrant: 'quad-full', description: 'Riz gras traditionnel parfumé aux épices douces, légumes et viande.', display_order: 1 },
-  { id: 2, slug: 'riz-sauce-arachide', name: 'Riz sauce d’arachide', category: 'Riz & Tô', price: 1000, availability_mode: 'daily', daily_section: 'riz', is_available_today: false, stock_status: 'soldout', options_json: ['Bœuf', 'Poulet', 'Simple'], image_url: '/images/plats/riz-sauce-arachide.jpg', image_quadrant: 'quad-full', description: 'Riz blanc servi avec une sauce d’arachide onctueuse mijotée.', display_order: 2 },
-  { id: 3, slug: 'riz-sauce-tomate', name: 'Riz sauce tomate', category: 'Riz & Tô', price: 1000, availability_mode: 'daily', daily_section: 'riz', is_available_today: false, stock_status: 'soldout', options_json: ['Bœuf', 'Poisson', 'Simple'], image_url: '/images/plats/riz-sauce-tomate.jpg', image_quadrant: 'quad-full', description: 'Riz accompagné d’une sauce tomate maison bien relevée.', display_order: 3 },
-  { id: 4, slug: 'to-sauce-boulvanka', name: 'Tô sauce boulvanka', category: 'Riz & Tô', price: 1000, availability_mode: 'daily', daily_section: 'traditionnels', is_available_today: false, stock_status: 'soldout', options_json: ['Sauce Boulvanka', 'Avec viande', 'Avec poisson'], image_url: '/images/plats/to-sauce-boulvanka.jpg', image_quadrant: 'quad-full', description: 'Tô traditionnel servi chaud avec sa sauce boulvanka authentique.', display_order: 4 },
-  { id: 5, slug: 'soupe-poulet', name: 'Soupe de poulet', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Sans piment', 'Bien pimenté'], image_url: '/images/plats/soupe-poulet.jpg', image_quadrant: 'quad-full', description: 'Bouillon chaud et parfumé de poulet local aux herbes fraîches.', display_order: 5 },
-  { id: 6, slug: 'soupe-poisson', name: 'Soupe de poisson', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Citron & piment', 'Sans piment'], image_url: '/images/plats/soupe-poisson.jpg', image_quadrant: 'quad-full', description: 'Soupe de poisson frais au citron vert et aromates.', display_order: 6 },
-  { id: 7, slug: 'soupe-jarret', name: 'Soupe de jarret', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Nature'], image_url: '/images/plats/soupe-jarret.jpg', image_quadrant: 'quad-full', description: 'Soupe traditionnelle au jarret tendre longuement mijotée.', display_order: 7 },
-  { id: 8, slug: 'soupe-boyaux', name: 'Soupe de boyaux', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Bien relevée'], image_url: '/images/plats/soupe-boyaux.jpg', image_quadrant: 'quad-full', description: 'Soupe traditionnelle aux tripes bien assaisonnée.', display_order: 8 },
-  { id: 9, slug: 'brochettes-kaya', name: 'Brochettes Kaya (x5)', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Avec oignons & kankankan', 'Sans piment'], image_url: '/images/plats/brochettes-kaya.jpg', image_quadrant: 'quad-full', description: 'Portion de 5 brochettes Kaya grillées au feu de bois.', display_order: 9 },
-  { id: 10, slug: 'brochette-filet', name: 'Brochette Filet (x1)', category: 'Grillades', price: 500, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Bien cuit', 'Saignant'], image_url: '/images/plats/brochette-filet.jpg', image_quadrant: 'quad-full', description: 'Brochette de filet de bœuf tendre marinée et grillée.', display_order: 10 },
-  { id: 11, slug: 'brochettes-merguez', name: 'Brochettes Merguez (x4)', category: 'Grillades', price: 2000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Avec moutarde', 'Avec piment'], image_url: '/images/plats/brochettes-merguez.jpg', image_quadrant: 'quad-full', description: 'Portion de 4 merguez grillées bien dorées.', display_order: 11 },
-  { id: 12, slug: 'alloco', name: 'Alloco doré', category: 'Accompagnements', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Avec sauce piment', 'Sans piment'], image_url: '/images/plats/alloco.jpg', image_quadrant: 'quad-full', description: 'Bananes plantains mûres frites accompagnées de piment.', display_order: 12 },
-  { id: 13, slug: 'pommes-sautees', name: 'Pommes sautées', category: 'Accompagnements', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['À l’ail & persil', 'Nature'], image_url: '/images/plats/pommes-sautees.jpg', image_quadrant: 'quad-full', description: 'Pommes de terre sautées à l’ail et fines herbes.', display_order: 13 },
-  { id: 14, slug: 'frites', name: 'Assiette de Frites', category: 'Accompagnements', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Ketchup / Mayonnaise', 'Nature'], image_url: '/images/plats/frites.jpg', image_quadrant: 'quad-full', description: 'Frites croustillantes dorées maison.', display_order: 14 },
+  // MENUS DU JOUR (DISPONIBLES PAR DÉFAUT — L'ADMIN NE RETIRE QUE CE QUI MANQUE OU EST PRESQUE FINI)
+  { id: 1, slug: 'riz-gras', name: 'Riz gras', category: 'Riz & Tô', price: 1000, availability_mode: 'daily', daily_section: 'riz', is_available_today: true, stock_status: 'available', options_json: ['Simple', 'Avec piment', 'Sans piment'], image_url: '/images/plats/riz-gras.jpg', image_quadrant: 'quad-full', description: 'Riz gras traditionnel parfumé aux épices douces, légumes et viande.', display_order: 1 },
+  { id: 2, slug: 'riz-sauce-arachide', name: 'Riz sauce d’arachide', category: 'Riz & Tô', price: 1000, availability_mode: 'daily', daily_section: 'riz', is_available_today: true, stock_status: 'available', options_json: ['Bœuf', 'Poulet', 'Simple'], image_url: '/images/plats/riz-sauce-arachide.jpg', image_quadrant: 'quad-full', description: 'Riz blanc servi avec une sauce d’arachide onctueuse mijotée.', display_order: 2 },
+  { id: 3, slug: 'riz-sauce-tomate', name: 'Riz sauce tomate', category: 'Riz & Tô', price: 1000, availability_mode: 'daily', daily_section: 'riz', is_available_today: true, stock_status: 'available', options_json: ['Bœuf', 'Poisson', 'Simple'], image_url: '/images/plats/riz-sauce-tomate.jpg', image_quadrant: 'quad-full', description: 'Riz accompagné d’une sauce tomate maison bien relevée.', display_order: 3 },
+  { id: 4, slug: 'to-sauce-boulvanka', name: 'Tô sauce boulvanka', category: 'Riz & Tô', price: 1000, availability_mode: 'daily', daily_section: 'traditionnels', is_available_today: true, stock_status: 'available', options_json: ['Sauce Boulvanka', 'Avec viande', 'Avec poisson'], image_url: '/images/plats/to-sauce-boulvanka.jpg', image_quadrant: 'quad-full', description: 'Tô traditionnel servi chaud avec sa sauce boulvanka authentique.', display_order: 4 },
+  { id: 5, slug: 'soupe-poulet', name: 'Soupe de poulet', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: true, stock_status: 'available', options_json: ['Avec pain', 'Sans piment', 'Bien pimenté'], image_url: '/images/plats/soupe-poulet.jpg', image_quadrant: 'quad-full', description: 'Bouillon chaud et parfumé de poulet local aux herbes fraîches.', display_order: 5 },
+  { id: 6, slug: 'soupe-poisson', name: 'Soupe de poisson', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: true, stock_status: 'available', options_json: ['Avec pain', 'Citron & piment', 'Sans piment'], image_url: '/images/plats/soupe-poisson.jpg', image_quadrant: 'quad-full', description: 'Soupe de poisson frais au citron vert et aromates.', display_order: 6 },
+  { id: 7, slug: 'soupe-jarret', name: 'Soupe de jarret', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: true, stock_status: 'available', options_json: ['Avec pain', 'Nature'], image_url: '/images/plats/soupe-jarret.jpg', image_quadrant: 'quad-full', description: 'Soupe traditionnelle au jarret tendre longuement mijotée.', display_order: 7 },
+  { id: 8, slug: 'soupe-boyaux', name: 'Soupe de boyaux', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: true, stock_status: 'available', options_json: ['Avec pain', 'Bien relevée'], image_url: '/images/plats/soupe-boyaux.jpg', image_quadrant: 'quad-full', description: 'Soupe traditionnelle aux tripes bien assaisonnée.', display_order: 8 },
+  { id: 9, slug: 'brochettes-kaya', name: 'Brochettes Kaya (x5)', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: true, stock_status: 'available', options_json: ['Avec oignons & kankankan', 'Sans piment'], image_url: '/images/plats/brochettes-kaya.jpg', image_quadrant: 'quad-full', description: 'Portion de 5 brochettes Kaya grillées au feu de bois.', display_order: 9 },
+  { id: 10, slug: 'brochette-filet', name: 'Brochette Filet (x1)', category: 'Grillades', price: 500, availability_mode: 'daily', daily_section: 'grillades', is_available_today: true, stock_status: 'available', options_json: ['Bien cuit', 'Saignant'], image_url: '/images/plats/brochette-filet.jpg', image_quadrant: 'quad-full', description: 'Brochette de filet de bœuf tendre marinée et grillée.', display_order: 10 },
+  { id: 11, slug: 'brochettes-merguez', name: 'Brochettes Merguez (x4)', category: 'Grillades', price: 2000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: true, stock_status: 'available', options_json: ['Avec moutarde', 'Avec piment'], image_url: '/images/plats/brochettes-merguez.jpg', image_quadrant: 'quad-full', description: 'Portion de 4 merguez grillées bien dorées.', display_order: 11 },
+  { id: 12, slug: 'alloco', name: 'Alloco doré', category: 'Accompagnements', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: true, stock_status: 'available', options_json: ['Avec sauce piment', 'Sans piment'], image_url: '/images/plats/alloco.jpg', image_quadrant: 'quad-full', description: 'Bananes plantains mûres frites accompagnées de piment.', display_order: 12 },
+  { id: 13, slug: 'pommes-sautees', name: 'Pommes sautées', category: 'Accompagnements', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: true, stock_status: 'available', options_json: ['À l’ail & persil', 'Nature'], image_url: '/images/plats/pommes-sautees.jpg', image_quadrant: 'quad-full', description: 'Pommes de terre sautées à l’ail et fines herbes.', display_order: 13 },
+  { id: 14, slug: 'frites', name: 'Assiette de Frites', category: 'Accompagnements', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: true, stock_status: 'available', options_json: ['Ketchup / Mayonnaise', 'Nature'], image_url: '/images/plats/frites.jpg', image_quadrant: 'quad-full', description: 'Frites croustillantes dorées maison.', display_order: 14 },
   { id: 15, slug: 'omelette-garnie', name: 'Omelette garnie (au choix)', category: 'Fast-food', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Omelette Gratitude', 'Omelette jambon fromage', 'Omelette espagnole chorizo'], image_url: '/images/plats/omelette-garnie.jpg', image_quadrant: 'quad-full', description: 'Omelette généreuse préparée au choix : Gratitude, jambon fromage ou espagnole chorizo.', display_order: 15 },
   { id: 18, slug: 'omelette-nature', name: 'Omelette nature', category: 'Fast-food', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Oignons & tomates', 'Nature simple'], image_url: '/images/plats/omelette-nature.jpg', image_quadrant: 'quad-full', description: 'Omelette classique aux œufs frais.', display_order: 18 },
   { id: 19, slug: 'sandwich-1000', name: 'Sandwich spécial (au choix)', category: 'Fast-food', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Sandwich Gratitude', 'Sandwich Composé', 'Sandwich Fromage'], image_url: '/images/plats/sandwich-1000.jpg', image_quadrant: 'quad-full', description: 'Baguette garnie au choix : Gratitude, Composé ou Fromage.', display_order: 19 },
   { id: 20, slug: 'sandwich-500', name: 'Sandwich classique (au choix)', category: 'Fast-food', price: 500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Sandwich Poisson', 'Sandwich Viande'], image_url: '/images/plats/sandwich-500.jpg', image_quadrant: 'quad-full', description: 'Baguette chaude garnie au choix : Poisson ou Viande.', display_order: 20 },
-  { id: 25, slug: 'jus-bissap', name: 'Jus de Bissap', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Glacé', 'À température'], image_url: '/images/plats/jus-bissap.jpg', image_quadrant: 'quad-full', description: 'Jus de bissap rouge maison bien frais.', display_order: 24 },
-  { id: 42, slug: 'jus-gingembre', name: 'Jus de Gingembre', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Bien relevé', 'Doux'], image_url: '/images/plats/jus-gingembre.jpg', image_quadrant: 'quad-full', description: 'Gnamakoudji maison au gingembre frais.', display_order: 25 },
-  { id: 43, slug: 'jus-pain-de-singe', name: 'Jus de Pain de singe (Tedo)', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Glacé', 'À température'], image_url: '/images/plats/jus-pain-de-singe.jpg', image_quadrant: 'quad-full', description: 'Jus onctueux de fruit de baobab (Tedo) préparé maison.', display_order: 26 },
-  { id: 53, slug: 'gapal', name: 'Gapal', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Glacé', 'À température'], image_url: '/images/plats/gapal.jpg', image_quadrant: 'quad-full', description: 'Gapal traditionnel frais au petit mil et lait caillé.', display_order: 27 },
+  { id: 25, slug: 'jus-bissap', name: 'Jus de Bissap', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: true, stock_status: 'available', options_json: ['Glacé', 'À température'], image_url: '/images/plats/jus-bissap.jpg', image_quadrant: 'quad-full', description: 'Jus de bissap rouge maison bien frais.', display_order: 24 },
+  { id: 42, slug: 'jus-gingembre', name: 'Jus de Gingembre', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: true, stock_status: 'available', options_json: ['Bien relevé', 'Doux'], image_url: '/images/plats/jus-gingembre.jpg', image_quadrant: 'quad-full', description: 'Gnamakoudji maison au gingembre frais.', display_order: 25 },
+  { id: 43, slug: 'jus-pain-de-singe', name: 'Jus de Pain de singe (Tedo)', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: true, stock_status: 'available', options_json: ['Glacé', 'À température'], image_url: '/images/plats/jus-pain-de-singe.jpg', image_quadrant: 'quad-full', description: 'Jus onctueux de fruit de baobab (Tedo) préparé maison.', display_order: 26 },
+  { id: 53, slug: 'gapal', name: 'Gapal', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: true, stock_status: 'available', options_json: ['Glacé', 'À température'], image_url: '/images/plats/gapal.jpg', image_quadrant: 'quad-full', description: 'Gapal traditionnel frais au petit mil et lait caillé.', display_order: 27 },
   { id: 22, slug: 'cafe-espresso', name: 'Café Espresso', category: 'Boissons', price: 750, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Court', 'Allongé'], image_url: '/images/plats/cafe-espresso.jpg', image_quadrant: 'quad-full', description: 'Café espresso intense fraîchement extrait.', display_order: 28 },
   { id: 23, slug: 'cappuccino', name: 'Cappuccino', category: 'Boissons', price: 500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec sucre', 'Sans sucre'], image_url: '/images/plats/cappuccino.jpg', image_quadrant: 'quad-full', description: 'Café espresso coiffé d’une mousse de lait onctueuse.', display_order: 29 },
   { id: 24, slug: 'the-lipton', name: 'Thé Lipton', category: 'Boissons', price: 300, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Citron', 'Menthe', 'Nature'], image_url: '/images/plats/the-lipton.jpg', image_quadrant: 'quad-full', description: 'Thé chaud Lipton servi au choix citron, menthe ou nature.', display_order: 30 },
@@ -296,18 +296,9 @@ declare global {
 }
 
 export function getMemoryDishes(): Dish[] {
-  const todayStr = getLogicalMenuDate();
   if (!global._gratitudeDishes) {
     global._gratitudeDishes = INITIAL_DISHES.map(d => ({ ...d }));
-    global._gratitudeMemoryMenuDate = todayStr;
-  } else if (global._gratitudeMemoryMenuDate !== todayStr) {
-    for (const d of global._gratitudeDishes) {
-      if (d.availability_mode === 'daily') {
-        d.is_available_today = false;
-        d.stock_status = 'soldout';
-      }
-    }
-    global._gratitudeMemoryMenuDate = todayStr;
+    global._gratitudeMemoryMenuDate = getLogicalMenuDate();
   }
   return global._gratitudeDishes;
 }
@@ -366,7 +357,7 @@ export function invalidateMenuHistoryCache() {
   global._menuHistoryCache = undefined;
 }
 
-const CURRENT_SCHEMA_VERSION = 16;
+const CURRENT_SCHEMA_VERSION = 17;
 
 export async function ensureNeonSchema() {
   const sql = getNeonClient();
@@ -519,6 +510,7 @@ export async function ensureNeonSchema() {
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_f1_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_f2_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS poisson_braise_v1 BOOLEAN DEFAULT FALSE`;
+      await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS daily_always_ready_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS open_time VARCHAR(5) DEFAULT '07:00'`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS close_time VARCHAR(5) DEFAULT '23:00'`;
 
@@ -546,7 +538,7 @@ export async function ensureNeonSchema() {
       await sql`CREATE INDEX IF NOT EXISTS admin_audit_logs_action_idx ON admin_audit_logs(action, created_at DESC)`;
 
       // Initialisation unique de la galerie photos (ne réinsère jamais les photos si l'admin les supprime ensuite)
-      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1, menu_group_v1, categories_reorg_v1, real_images_lot_f1_v1, real_images_lot_f2_v1, poisson_braise_v1 FROM restaurant_settings WHERE id = 1`;
+      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1, menu_group_v1, categories_reorg_v1, real_images_lot_f1_v1, real_images_lot_f2_v1, poisson_braise_v1, daily_always_ready_v1 FROM restaurant_settings WHERE id = 1`;
       const isGalleryInit = Boolean(settingsInitRows[0]?.gallery_initialized);
       const isDailyCleanupDone = Boolean(settingsInitRows[0]?.daily_menu_cleanup_v1);
       const isMenuSplitDone = Boolean(settingsInitRows[0]?.menu_split_v1);
@@ -562,6 +554,7 @@ export async function ensureNeonSchema() {
       const isRealImagesLotF1Done = Boolean(settingsInitRows[0]?.real_images_lot_f1_v1);
       const isRealImagesLotF2Done = Boolean(settingsInitRows[0]?.real_images_lot_f2_v1);
       const isPoissonBraiseV1Done = Boolean(settingsInitRows[0]?.poisson_braise_v1);
+      const isDailyAlwaysReadyDone = Boolean(settingsInitRows[0]?.daily_always_ready_v1);
       if (!isDailyCleanupDone) {
         await sql`
           UPDATE dishes
@@ -1009,6 +1002,16 @@ export async function ensureNeonSchema() {
         await sql`UPDATE restaurant_settings SET poisson_braise_v1 = TRUE WHERE id = 1`;
         global._dishesCache = undefined;
       }
+      if (!isDailyAlwaysReadyDone) {
+        await sql`
+          UPDATE dishes
+          SET is_available_today = true,
+              stock_status = 'available'
+          WHERE availability_mode = 'daily'
+        `;
+        await sql`UPDATE restaurant_settings SET daily_always_ready_v1 = TRUE WHERE id = 1`;
+        global._dishesCache = undefined;
+      }
       if (!isGalleryInit) {
         const galCountRows = await sql`SELECT COUNT(*)::int AS cnt FROM restaurant_gallery`;
         const galCount = galCountRows[0]?.cnt ?? 0;
@@ -1023,21 +1026,8 @@ export async function ensureNeonSchema() {
         await sql`UPDATE restaurant_settings SET gallery_initialized = TRUE WHERE id = 1`;
       }
 
-      const todayStr = getLogicalMenuDate();
-      const rolloverRows = await sql`
-        UPDATE restaurant_settings
-        SET daily_menu_date = ${todayStr}
-        WHERE id = 1
-          AND COALESCE(daily_menu_date, '') <> ${todayStr}
-        RETURNING id
-      `;
-      if (rolloverRows.length > 0) {
-        await sql`
-          UPDATE dishes
-          SET is_available_today = false, stock_status = 'soldout'
-          WHERE availability_mode = 'daily'
-        `;
-      }
+      // Plus de remise à zéro automatique à 04h00 : les plats du Menu du Jour restent disponibles par défaut
+      // et l'admin ne retire que les exceptions (Non / Presque fini).
 
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS schema_version INTEGER DEFAULT 0`;
       await sql`UPDATE restaurant_settings SET schema_version = ${CURRENT_SCHEMA_VERSION} WHERE id = 1`;

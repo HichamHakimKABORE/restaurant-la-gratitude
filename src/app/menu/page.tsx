@@ -198,23 +198,6 @@ export default function NotreMenuPage() {
                     <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-black/70 text-amber-300 font-bold text-[9px] sm:text-[10px] whitespace-nowrap">
                       {dish.category}
                     </span>
-                    {dish.availability_mode === 'daily' && (
-                      <span
-                        className={`absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full font-extrabold text-[9px] shadow-sm whitespace-nowrap ${
-                          dish.is_available_today
-                            ? dish.stock_status === 'low'
-                              ? 'bg-amber-400 text-[#2b1810]'
-                              : 'bg-emerald-600 text-white'
-                            : 'bg-stone-800/85 text-stone-200'
-                        }`}
-                      >
-                        {dish.is_available_today
-                          ? dish.stock_status === 'low'
-                            ? 'Presque fini'
-                            : 'Prêt'
-                          : 'Non préparé'}
-                      </span>
-                    )}
                   </div>
                   <div className="p-2 sm:p-2.5 space-y-0.5">
                     <h3 className="font-extrabold text-xs sm:text-sm text-[#2b1810] line-clamp-1">

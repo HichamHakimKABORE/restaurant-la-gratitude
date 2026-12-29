@@ -231,8 +231,8 @@ export default function AdminMenuDuJourPage() {
 
   return (
     <AdminShell
-      title="Menu du Jour (Classement : Riz → Soupes → Plats)"
-      subtitle="Cochez les plats préparés ce matin. Chaque modification met automatiquement à jour le site client et le rapport du jour."
+      title="Menu du Jour (Disponible par défaut)"
+      subtitle="Tous les plats restent affichés chaque jour. Modifiez uniquement ceux qui manquent (Non) ou sont Presque finis."
     >
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start print:hidden">
         <div className="md:col-span-8 space-y-5">

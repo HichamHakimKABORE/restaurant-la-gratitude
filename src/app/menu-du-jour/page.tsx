@@ -46,7 +46,7 @@ export default function MenuDuJourPage() {
               Menu du Jour — Préparé Aujourd’hui
             </h2>
             <p className="text-[11px] sm:text-sm text-amber-100 mt-0.5 sm:mt-1">
-              Classé par spécialités : d’abord nos plats de Riz, ensuite nos Soupes, puis nos accompagnements et grillades.
+              Classé par spécialités : Riz, Soupes, Tô &amp; Plats Traditionnels, Grillades et Jus Naturels. Disponibilité confirmée immédiatement par appel ou WhatsApp.
             </p>
           </div>
 
