@@ -145,14 +145,14 @@ export const INITIAL_DISHES: Dish[] = [
   { id: 21, slug: 'sandwich-viande', name: 'Sandwich Viande', category: 'Plats', price: 500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment', 'Sans piment'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Baguette garnie à la viande grillée.', display_order: 21 },
   { id: 39, slug: 'sandwich-compose', name: 'Sandwich Composé', category: 'Plats', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Complet', 'Sans mayonnaise'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Sandwich frais aux crudités composées et œuf.', display_order: 22 },
   { id: 40, slug: 'sandwich-fromage', name: 'Sandwich Fromage', category: 'Plats', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec crudités', 'Simple'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Sandwich généreux au fromage fondant.', display_order: 23 },
-  { id: 22, slug: 'cafe-espresso', name: 'Café Espresso', category: 'Boissons', price: 750, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Court', 'Allongé'], image_url: '/images/dishes_grid_4.jpg', image_quadrant: 'quad-tl', description: 'Café espresso intense fraîchement extrait.', display_order: 24 },
-  { id: 23, slug: 'cappuccino', name: 'Cappuccino', category: 'Boissons', price: 500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec sucre', 'Sans sucre'], image_url: '/images/dishes_grid_4.jpg', image_quadrant: 'quad-tl', description: 'Café espresso coiffé d’une mousse de lait onctueuse.', display_order: 25 },
-  { id: 24, slug: 'the-lipton', name: 'Thé Lipton', category: 'Boissons', price: 300, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Citron', 'Menthe', 'Nature'], image_url: '/images/dishes_grid_4.jpg', image_quadrant: 'quad-tl', description: 'Thé chaud Lipton servi au choix citron, menthe ou nature.', display_order: 26 },
-  { id: 41, slug: 'nescafe', name: 'Nescafé', category: 'Boissons', price: 300, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Nescafé Simple', 'Nescafé au Lait'], image_url: '/images/dishes_grid_4.jpg', image_quadrant: 'quad-tl', description: 'Nescafé chaud préparé à la demande, simple ou au lait.', display_order: 27 },
-  { id: 25, slug: 'jus-bissap', name: 'Jus de Bissap', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Glacé', 'À température'], image_url: '/images/dishes_grid_4.jpg', image_quadrant: 'quad-tr', description: 'Jus de bissap rouge maison bien frais.', display_order: 28 },
-  { id: 42, slug: 'jus-gingembre', name: 'Jus de Gingembre', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Bien relevé', 'Doux'], image_url: '/images/dishes_grid_4.jpg', image_quadrant: 'quad-tr', description: 'Gnamakoudji maison au gingembre frais.', display_order: 29 },
-  { id: 43, slug: 'jus-pain-de-singe', name: 'Jus de Pain de singe (Tedo)', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Glacé', 'À température'], image_url: '/images/dishes_grid_4.jpg', image_quadrant: 'quad-tr', description: 'Jus onctueux de fruit de baobab (Tedo) préparé maison.', display_order: 30 },
-  { id: 53, slug: 'gapal', name: 'Gapal', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Glacé', 'À température'], image_url: '/images/dishes_grid_4.jpg', image_quadrant: 'quad-tr', description: 'Gapal traditionnel frais au petit mil et lait caillé.', display_order: 31 },
+  { id: 22, slug: 'cafe-espresso', name: 'Café Espresso', category: 'Boissons', price: 750, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Court', 'Allongé'], image_url: '/images/plats/cafe-espresso.jpg', image_quadrant: 'quad-full', description: 'Café espresso intense fraîchement extrait.', display_order: 24 },
+  { id: 23, slug: 'cappuccino', name: 'Cappuccino', category: 'Boissons', price: 500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec sucre', 'Sans sucre'], image_url: '/images/plats/cappuccino.jpg', image_quadrant: 'quad-full', description: 'Café espresso coiffé d’une mousse de lait onctueuse.', display_order: 25 },
+  { id: 24, slug: 'the-lipton', name: 'Thé Lipton', category: 'Boissons', price: 300, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Citron', 'Menthe', 'Nature'], image_url: '/images/plats/the-lipton.jpg', image_quadrant: 'quad-full', description: 'Thé chaud Lipton servi au choix citron, menthe ou nature.', display_order: 26 },
+  { id: 41, slug: 'nescafe', name: 'Nescafé', category: 'Boissons', price: 300, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Nescafé Simple', 'Nescafé au Lait'], image_url: '/images/plats/nescafe.jpg', image_quadrant: 'quad-full', description: 'Nescafé chaud préparé à la demande, simple ou au lait.', display_order: 27 },
+  { id: 25, slug: 'jus-bissap', name: 'Jus de Bissap', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Glacé', 'À température'], image_url: '/images/plats/jus-bissap.jpg', image_quadrant: 'quad-full', description: 'Jus de bissap rouge maison bien frais.', display_order: 28 },
+  { id: 42, slug: 'jus-gingembre', name: 'Jus de Gingembre', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Bien relevé', 'Doux'], image_url: '/images/plats/jus-gingembre.jpg', image_quadrant: 'quad-full', description: 'Gnamakoudji maison au gingembre frais.', display_order: 29 },
+  { id: 43, slug: 'jus-pain-de-singe', name: 'Jus de Pain de singe (Tedo)', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Glacé', 'À température'], image_url: '/images/plats/jus-pain-de-singe.jpg', image_quadrant: 'quad-full', description: 'Jus onctueux de fruit de baobab (Tedo) préparé maison.', display_order: 30 },
+  { id: 53, slug: 'gapal', name: 'Gapal', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Glacé', 'À température'], image_url: '/images/plats/gapal.jpg', image_quadrant: 'quad-full', description: 'Gapal traditionnel frais au petit mil et lait caillé.', display_order: 31 },
 
   // MENUS DISPONIBLES (TOUJOURS DISPONIBLES PAR DÉFAUT)
   { id: 26, slug: 'pizza-gratitude', name: 'Pizza Gratitude', category: 'Pizzas', price: 6000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Supplément fromage', 'Avec huile piquante', 'Classique'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-bl', description: 'La pizza royale signature du Chef, richement garnie et cuite au four.', display_order: 31 },
@@ -360,7 +360,7 @@ export function invalidateMenuHistoryCache() {
   global._menuHistoryCache = undefined;
 }
 
-const CURRENT_SCHEMA_VERSION = 10;
+const CURRENT_SCHEMA_VERSION = 11;
 
 export async function ensureNeonSchema() {
   const sql = getNeonClient();
@@ -507,6 +507,7 @@ export async function ensureNeonSchema() {
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_b_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_c_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_d_v1 BOOLEAN DEFAULT FALSE`;
+      await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_e_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS open_time VARCHAR(5) DEFAULT '07:00'`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS close_time VARCHAR(5) DEFAULT '23:00'`;
 
@@ -534,7 +535,7 @@ export async function ensureNeonSchema() {
       await sql`CREATE INDEX IF NOT EXISTS admin_audit_logs_action_idx ON admin_audit_logs(action, created_at DESC)`;
 
       // Initialisation unique de la galerie photos (ne réinsère jamais les photos si l'admin les supprime ensuite)
-      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1 FROM restaurant_settings WHERE id = 1`;
+      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1 FROM restaurant_settings WHERE id = 1`;
       const isGalleryInit = Boolean(settingsInitRows[0]?.gallery_initialized);
       const isDailyCleanupDone = Boolean(settingsInitRows[0]?.daily_menu_cleanup_v1);
       const isMenuSplitDone = Boolean(settingsInitRows[0]?.menu_split_v1);
@@ -544,6 +545,7 @@ export async function ensureNeonSchema() {
       const isRealImagesLotBDone = Boolean(settingsInitRows[0]?.real_images_lot_b_v1);
       const isRealImagesLotCDone = Boolean(settingsInitRows[0]?.real_images_lot_c_v1);
       const isRealImagesLotDDone = Boolean(settingsInitRows[0]?.real_images_lot_d_v1);
+      const isRealImagesLotEDone = Boolean(settingsInitRows[0]?.real_images_lot_e_v1);
       if (!isDailyCleanupDone) {
         await sql`
           UPDATE dishes
@@ -813,6 +815,68 @@ export async function ensureNeonSchema() {
              OR LOWER(name) LIKE '%mouton au four%'
         `;
         await sql`UPDATE restaurant_settings SET real_images_lot_d_v1 = TRUE WHERE id = 1`;
+        global._dishesCache = undefined;
+      }
+      if (!isRealImagesLotEDone) {
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/jus-bissap.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'jus-bissap'
+             OR LOWER(name) LIKE '%bissap%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/jus-gingembre.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'jus-gingembre'
+             OR LOWER(name) LIKE '%gingembre%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/jus-pain-de-singe.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'jus-pain-de-singe'
+             OR LOWER(name) LIKE '%pain de singe%'
+             OR LOWER(name) LIKE '%tedo%'
+             OR LOWER(name) LIKE '%toédo%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/gapal.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'gapal'
+             OR LOWER(name) LIKE '%gapal%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/cafe-espresso.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'cafe-espresso'
+             OR LOWER(name) LIKE '%espresso%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/cappuccino.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'cappuccino'
+             OR LOWER(name) LIKE '%cappuccino%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/the-lipton.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'the-lipton'
+             OR LOWER(name) LIKE '%lipton%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/nescafe.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'nescafe'
+             OR LOWER(name) LIKE '%nescaf%'
+        `;
+        await sql`UPDATE restaurant_settings SET real_images_lot_e_v1 = TRUE WHERE id = 1`;
         global._dishesCache = undefined;
       }
       if (!isGalleryInit) {
