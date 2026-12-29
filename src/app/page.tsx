@@ -26,6 +26,7 @@ const VALID_HOME_CATS = new Set(CATEGORY_TABS.map(t => t.key));
 export default function AccueilClientPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('Tous');
   const [homeSearch, setHomeSearch] = useState<string>('');
+  const [homeFiltersReady, setHomeFiltersReady] = useState<boolean>(false);
   const [currentSlideIdx, setCurrentSlideIdx] = useState<number>(0);
   const [isOpenNow, setIsOpenNow] = useState<boolean>(true);
   const { dishes, loadingDishes, settings, openDishSelector } = useCart();
@@ -40,7 +41,9 @@ export default function AccueilClientPage() {
       if (typeof savedSearch === 'string') {
         setHomeSearch(savedSearch);
       }
-    } catch {}
+    } catch {} finally {
+      setHomeFiltersReady(true);
+    }
   }, []);
 
   const handleSelectHomeCategory = (cat: string) => {
@@ -315,7 +318,7 @@ export default function AccueilClientPage() {
           {/* Category Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {CATEGORY_TABS.map(tab => {
-              const isActive = selectedCategory === tab.key;
+              const isActive = homeFiltersReady && selectedCategory === tab.key;
               return (
                 <button
                   key={tab.key}
@@ -340,7 +343,16 @@ export default function AccueilClientPage() {
           </div>
 
           {/* Grille 2 plats par ligne, sans aucun badge Disponible / Non disponible */}
-          {visibleGridDishes.length === 0 ? (
+          {!homeFiltersReady ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-2.5" aria-busy="true">
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-36 sm:h-40 rounded-xl border border-[#e6d5c3] bg-[#fdf5e8]/80 animate-pulse"
+                />
+              ))}
+            </div>
+          ) : visibleGridDishes.length === 0 ? (
             <div className="p-6 rounded-xl bg-amber-50 border border-amber-200 text-center text-xs text-stone-700 space-y-2">
               <p className="font-extrabold text-[#881313]">
                 Aucun plat ne correspond à votre recherche dans cette catégorie.

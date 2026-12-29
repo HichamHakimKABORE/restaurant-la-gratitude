@@ -24,25 +24,45 @@ const VALID_MENU_CATS = new Set(CATEGORY_TABS.map(t => t.key));
 export default function NotreMenuPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('Tous');
   const [search, setSearch] = useState('');
+  const [filtersReady, setFiltersReady] = useState<boolean>(false);
   const { dishes, settings, openDishSelector } = useCart();
 
   useEffect(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      const urlCat = params.get('cat');
       const savedCat = sessionStorage.getItem('gratitude_menu_cat_v1');
-      if (savedCat && VALID_MENU_CATS.has(savedCat)) {
+      if (urlCat && VALID_MENU_CATS.has(urlCat)) {
+        setSelectedCategory(urlCat);
+        sessionStorage.setItem('gratitude_menu_cat_v1', urlCat);
+      } else if (savedCat && VALID_MENU_CATS.has(savedCat)) {
         setSelectedCategory(savedCat);
+        if (savedCat !== 'Tous') {
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set('cat', savedCat);
+          window.history.replaceState(null, '', `${nextUrl.pathname}${nextUrl.search}`);
+        }
       }
       const savedSearch = sessionStorage.getItem('gratitude_menu_search_v1');
       if (typeof savedSearch === 'string') {
         setSearch(savedSearch);
       }
-    } catch {}
+    } catch {} finally {
+      setFiltersReady(true);
+    }
   }, []);
 
   const handleSelectCategory = (cat: string) => {
     setSelectedCategory(cat);
     try {
       sessionStorage.setItem('gratitude_menu_cat_v1', cat);
+      const nextUrl = new URL(window.location.href);
+      if (cat === 'Tous') {
+        nextUrl.searchParams.delete('cat');
+      } else {
+        nextUrl.searchParams.set('cat', cat);
+      }
+      window.history.replaceState(null, '', `${nextUrl.pathname}${nextUrl.search}`);
     } catch {}
   };
 
@@ -109,7 +129,7 @@ export default function NotreMenuPage() {
         {/* Category Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
           {CATEGORY_TABS.map(tab => {
-            const isActive = selectedCategory === tab.key;
+            const isActive = filtersReady && selectedCategory === tab.key;
             return (
               <button
                 key={tab.key}
@@ -134,7 +154,16 @@ export default function NotreMenuPage() {
         </div>
 
         {/* Grille compacte des plats (sans badge Disponible / Non disponible) */}
-        {visibleDishes.length === 0 ? (
+        {!filtersReady ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3" aria-busy="true">
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="h-44 sm:h-48 rounded-xl border border-[#e6d5c3] bg-[#fdf5e8]/80 animate-pulse"
+              />
+            ))}
+          </div>
+        ) : visibleDishes.length === 0 ? (
           <div className="p-6 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-2">
             <p className="font-extrabold text-sm text-[#881313]">
               Aucun plat ne correspond à votre recherche.
