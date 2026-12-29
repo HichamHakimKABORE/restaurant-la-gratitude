@@ -337,12 +337,6 @@ export default function AccueilClientPage() {
           </div>
 
           {/* Grille 2 plats par ligne, sans aucun badge Disponible / Non disponible */}
-          {isHomeSearching && (
-            <p className="text-[11px] font-bold text-[#881313] bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1 inline-block">
-              Recherche dans toute la carte : {visibleGridDishes.length}{' '}
-              {visibleGridDishes.length > 1 ? 'résultats' : 'résultat'}
-            </p>
-          )}
           {!homeFiltersReady ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-2.5" aria-busy="true">
               {Array.from({ length: 8 }).map((_, idx) => (

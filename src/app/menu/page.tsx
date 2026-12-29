@@ -154,12 +154,6 @@ export default function NotreMenuPage() {
         </div>
 
         {/* Grille compacte des plats (sans badge Disponible / Non disponible) */}
-        {isSearching && (
-          <p className="text-[11px] sm:text-xs font-bold text-[#881313] bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1 inline-block">
-            Recherche dans toute la carte : {visibleDishes.length}{' '}
-            {visibleDishes.length > 1 ? 'résultats' : 'résultat'}
-          </p>
-        )}
         {!filtersReady ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3" aria-busy="true">
             {Array.from({ length: 8 }).map((_, idx) => (
