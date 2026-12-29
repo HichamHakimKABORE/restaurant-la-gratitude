@@ -7,7 +7,14 @@ import { safeCssImageUrl } from '@/lib/validation';
 import { CameraIcon, CloseIcon } from './Icons';
 
 const GALLERY_MEMORY_TTL_MS = 60_000;
+const GALLERY_BG_REFRESH_MS = 120_000;
 let moduleGalleryCache: { images: GalleryImage[]; ts: number } | null = null;
+
+function gallerySignature(list: GalleryImage[]): string {
+  return list
+    .map(g => `${g.id}|${g.display_order}|${g.title || ''}|${g.image_url || ''}`)
+    .join(';;');
+}
 
 export function invalidateClientGalleryCache(): void {
   moduleGalleryCache = null;
@@ -23,40 +30,71 @@ export default function RestaurantGallerySlider() {
   const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
 
   useEffect(() => {
-    if (
-      moduleGalleryCache &&
-      Date.now() - moduleGalleryCache.ts < GALLERY_MEMORY_TTL_MS
-    ) {
+    let cancelled = false;
+
+    const loadGallerySilent = () => {
+      fetch('/api/gallery', { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(d => {
+          if (cancelled || !d || !Array.isArray(d.images)) return;
+          const prevSig = moduleGalleryCache ? gallerySignature(moduleGalleryCache.images) : '';
+          const nextSig = gallerySignature(d.images);
+          moduleGalleryCache = { images: d.images, ts: Date.now() };
+          if (prevSig !== nextSig) {
+            setImages(d.images);
+            try {
+              const serialized = JSON.stringify(d.images);
+              if (serialized.length < 2_500_000) {
+                sessionStorage.setItem('gratitude_gallery_cache_v2', serialized);
+              } else {
+                sessionStorage.removeItem('gratitude_gallery_cache_v2');
+              }
+            } catch {}
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (!cancelled) setLoaded(true);
+        });
+    };
+
+    const hasFreshMemoryCache =
+      moduleGalleryCache && Date.now() - moduleGalleryCache.ts < GALLERY_MEMORY_TTL_MS;
+
+    if (hasFreshMemoryCache && moduleGalleryCache) {
       setImages(moduleGalleryCache.images);
       setLoaded(true);
-      return;
+    } else {
+      try {
+        const cached = sessionStorage.getItem('gratitude_gallery_cache_v2');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed)) {
+            moduleGalleryCache = { images: parsed, ts: 0 };
+            setImages(parsed);
+            setLoaded(true);
+          }
+        }
+      } catch {}
+      loadGallerySilent();
     }
 
-    try {
-      const cached = sessionStorage.getItem('gratitude_gallery_cache_v2');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed)) {
-          moduleGalleryCache = { images: parsed, ts: Date.now() };
-          setImages(parsed);
-          setLoaded(true);
-        }
+    // Rafraîchissement silencieux au retour sur l'onglet (espacé d'au moins 2 minutes)
+    const onFocusOrVisibility = () => {
+      if (document.visibilityState !== 'visible') return;
+      const lastTs = moduleGalleryCache?.ts ?? 0;
+      if (Date.now() - lastTs >= GALLERY_BG_REFRESH_MS) {
+        loadGallerySilent();
       }
-    } catch {}
+    };
+    window.addEventListener('focus', onFocusOrVisibility);
+    document.addEventListener('visibilitychange', onFocusOrVisibility);
 
-    fetch('/api/gallery', { cache: 'no-store' })
-      .then(r => r.json())
-      .then(d => {
-        if (Array.isArray(d.images)) {
-          moduleGalleryCache = { images: d.images, ts: Date.now() };
-          setImages(d.images);
-          try {
-            sessionStorage.setItem('gratitude_gallery_cache_v2', JSON.stringify(d.images));
-          } catch {}
-        }
-      })
-      .catch(() => {})
-      .finally(() => setLoaded(true));
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', onFocusOrVisibility);
+      document.removeEventListener('visibilitychange', onFocusOrVisibility);
+    };
   }, []);
 
   useEffect(() => {
