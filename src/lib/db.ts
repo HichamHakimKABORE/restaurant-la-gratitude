@@ -125,10 +125,10 @@ export const INITIAL_DISHES: Dish[] = [
   { id: 1, slug: 'riz-gras', name: 'Riz gras', category: 'Plats', price: 1000, availability_mode: 'daily', daily_section: 'riz', is_available_today: false, stock_status: 'soldout', options_json: ['Simple', 'Avec piment', 'Sans piment'], image_url: '/images/plats/riz-gras.jpg', image_quadrant: 'quad-full', description: 'Riz gras traditionnel parfumé aux épices douces, légumes et viande.', display_order: 1 },
   { id: 2, slug: 'riz-sauce-arachide', name: 'Riz sauce d’arachide', category: 'Plats', price: 1000, availability_mode: 'daily', daily_section: 'riz', is_available_today: false, stock_status: 'soldout', options_json: ['Bœuf', 'Poulet', 'Simple'], image_url: '/images/plats/riz-sauce-arachide.jpg', image_quadrant: 'quad-full', description: 'Riz blanc servi avec une sauce d’arachide onctueuse mijotée.', display_order: 2 },
   { id: 3, slug: 'riz-sauce-tomate', name: 'Riz sauce tomate', category: 'Plats', price: 1000, availability_mode: 'daily', daily_section: 'riz', is_available_today: false, stock_status: 'soldout', options_json: ['Bœuf', 'Poisson', 'Simple'], image_url: '/images/plats/riz-sauce-tomate.jpg', image_quadrant: 'quad-full', description: 'Riz accompagné d’une sauce tomate maison bien relevée.', display_order: 3 },
-  { id: 5, slug: 'soupe-poulet', name: 'Soupe de poulet', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Sans piment', 'Bien pimenté'], image_url: '/images/dishes_grid_1.jpg', image_quadrant: 'quad-br', description: 'Bouillon chaud et parfumé de poulet local aux herbes fraîches.', display_order: 4 },
-  { id: 6, slug: 'soupe-poisson', name: 'Soupe de poisson', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Citron & piment', 'Sans piment'], image_url: '/images/dishes_grid_4.jpg', image_quadrant: 'quad-br', description: 'Soupe de poisson frais au citron vert et aromates.', display_order: 5 },
-  { id: 7, slug: 'soupe-jarret', name: 'Soupe de jarret', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Nature'], image_url: '/images/dishes_grid_1.jpg', image_quadrant: 'quad-br', description: 'Soupe traditionnelle au jarret tendre longuement mijotée.', display_order: 6 },
-  { id: 8, slug: 'soupe-boyaux', name: 'Soupe de boyaux', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Bien relevée'], image_url: '/images/dishes_grid_1.jpg', image_quadrant: 'quad-br', description: 'Soupe traditionnelle aux tripes bien assaisonnée.', display_order: 7 },
+  { id: 5, slug: 'soupe-poulet', name: 'Soupe de poulet', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Sans piment', 'Bien pimenté'], image_url: '/images/plats/soupe-poulet.jpg', image_quadrant: 'quad-full', description: 'Bouillon chaud et parfumé de poulet local aux herbes fraîches.', display_order: 4 },
+  { id: 6, slug: 'soupe-poisson', name: 'Soupe de poisson', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Citron & piment', 'Sans piment'], image_url: '/images/plats/soupe-poisson.jpg', image_quadrant: 'quad-full', description: 'Soupe de poisson frais au citron vert et aromates.', display_order: 5 },
+  { id: 7, slug: 'soupe-jarret', name: 'Soupe de jarret', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Nature'], image_url: '/images/plats/soupe-jarret.jpg', image_quadrant: 'quad-full', description: 'Soupe traditionnelle au jarret tendre longuement mijotée.', display_order: 6 },
+  { id: 8, slug: 'soupe-boyaux', name: 'Soupe de boyaux', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Bien relevée'], image_url: '/images/plats/soupe-boyaux.jpg', image_quadrant: 'quad-full', description: 'Soupe traditionnelle aux tripes bien assaisonnée.', display_order: 7 },
   { id: 4, slug: 'to-sauce-boulvanka', name: 'Tô sauce boulvanka', category: 'Plats', price: 1000, availability_mode: 'daily', daily_section: 'traditionnels', is_available_today: false, stock_status: 'soldout', options_json: ['Sauce Boulvanka', 'Avec viande', 'Avec poisson'], image_url: '/images/plats/to-sauce-boulvanka.jpg', image_quadrant: 'quad-full', description: 'Tô traditionnel servi chaud avec sa sauce boulvanka authentique.', display_order: 8 },
   { id: 9, slug: 'brochettes-kaya', name: 'Brochettes Kaya (x5)', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Avec oignons & kankankan', 'Sans piment'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-tl', description: 'Portion de 5 brochettes Kaya grillées au feu de bois.', display_order: 9 },
   { id: 10, slug: 'brochette-filet', name: 'Brochette Filet (x1)', category: 'Grillades', price: 500, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Bien cuit', 'Saignant'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-tl', description: 'Brochette de filet de bœuf tendre marinée et grillée.', display_order: 10 },
@@ -360,7 +360,7 @@ export function invalidateMenuHistoryCache() {
   global._menuHistoryCache = undefined;
 }
 
-const CURRENT_SCHEMA_VERSION = 7;
+const CURRENT_SCHEMA_VERSION = 8;
 
 export async function ensureNeonSchema() {
   const sql = getNeonClient();
@@ -504,6 +504,7 @@ export async function ensureNeonSchema() {
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS daily_menu_cleanup_v2 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS daily_section_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_a_v1 BOOLEAN DEFAULT FALSE`;
+      await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_b_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS open_time VARCHAR(5) DEFAULT '07:00'`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS close_time VARCHAR(5) DEFAULT '23:00'`;
 
@@ -531,13 +532,14 @@ export async function ensureNeonSchema() {
       await sql`CREATE INDEX IF NOT EXISTS admin_audit_logs_action_idx ON admin_audit_logs(action, created_at DESC)`;
 
       // Initialisation unique de la galerie photos (ne réinsère jamais les photos si l'admin les supprime ensuite)
-      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1 FROM restaurant_settings WHERE id = 1`;
+      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1 FROM restaurant_settings WHERE id = 1`;
       const isGalleryInit = Boolean(settingsInitRows[0]?.gallery_initialized);
       const isDailyCleanupDone = Boolean(settingsInitRows[0]?.daily_menu_cleanup_v1);
       const isMenuSplitDone = Boolean(settingsInitRows[0]?.menu_split_v1);
       const isDailyCleanupV2Done = Boolean(settingsInitRows[0]?.daily_menu_cleanup_v2);
       const isDailySectionV1Done = Boolean(settingsInitRows[0]?.daily_section_v1);
       const isRealImagesLotADone = Boolean(settingsInitRows[0]?.real_images_lot_a_v1);
+      const isRealImagesLotBDone = Boolean(settingsInitRows[0]?.real_images_lot_b_v1);
       if (!isDailyCleanupDone) {
         await sql`
           UPDATE dishes
@@ -671,6 +673,42 @@ export async function ensureNeonSchema() {
              OR LOWER(slug) LIKE '%atthieke%'
         `;
         await sql`UPDATE restaurant_settings SET real_images_lot_a_v1 = TRUE WHERE id = 1`;
+        global._dishesCache = undefined;
+      }
+      if (!isRealImagesLotBDone) {
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/soupe-poulet.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'soupe-poulet'
+             OR LOWER(name) LIKE '%soupe de poulet%'
+             OR LOWER(name) LIKE '%soupe poulet%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/soupe-poisson.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'soupe-poisson'
+             OR LOWER(name) LIKE '%soupe de poisson%'
+             OR LOWER(name) LIKE '%soupe poisson%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/soupe-jarret.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'soupe-jarret'
+             OR LOWER(name) LIKE '%soupe de jarret%'
+             OR LOWER(name) LIKE '%soupe jarret%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/soupe-boyaux.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'soupe-boyaux'
+             OR LOWER(name) LIKE '%soupe de boyaux%'
+             OR LOWER(name) LIKE '%soupe boyaux%'
+        `;
+        await sql`UPDATE restaurant_settings SET real_images_lot_b_v1 = TRUE WHERE id = 1`;
         global._dishesCache = undefined;
       }
       if (!isGalleryInit) {
