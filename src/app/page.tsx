@@ -11,14 +11,16 @@ import { formatPhoneList, toTelHref } from '@/lib/phone';
 import { formatHourFr, isRestaurantOpenNow } from '@/lib/opening-hours';
 
 const CATEGORY_TABS = [
-  { key: 'Tous', label: 'Tous', img: '/images/dishes_grid_2.jpg', quad: 'quad-bl' },
+  { key: 'Tous', label: 'Tout', img: '/images/plats/riz-gras.jpg', quad: 'quad-full' },
+  { key: 'Riz & Tô', label: 'Riz & Tô', img: '/images/plats/riz-gras.jpg', quad: 'quad-full' },
+  { key: 'Soupes', label: 'Soupes', img: '/images/plats/soupe-poulet.jpg', quad: 'quad-full' },
+  { key: 'Poulets', label: 'Poulets', img: '/images/plats/poulet-flambe.jpg', quad: 'quad-full' },
+  { key: 'Grillades', label: 'Grillades', img: '/images/plats/brochettes-kaya.jpg', quad: 'quad-full' },
+  { key: 'Accompagnements', label: 'Accomp.', img: '/images/plats/alloco.jpg', quad: 'quad-full' },
   { key: 'Pizzas', label: 'Pizzas', img: '/images/dishes_grid_2.jpg', quad: 'quad-bl' },
-  { key: 'Poulets', label: 'Poulets', img: '/images/dishes_grid_2.jpg', quad: 'quad-br' },
-  { key: 'Grillades', label: 'Grillades', img: '/images/dishes_grid_2.jpg', quad: 'quad-tl' },
+  { key: 'Fast-food', label: 'Fast-food', img: '/images/dishes_grid_3.jpg', quad: 'quad-br' },
   { key: 'Salades', label: 'Salades', img: '/images/dishes_grid_3.jpg', quad: 'quad-tr' },
-  { key: 'Soupes', label: 'Soupes', img: '/images/dishes_grid_1.jpg', quad: 'quad-br' },
-  { key: 'Plats', label: 'Plats', img: '/images/dishes_grid_1.jpg', quad: 'quad-tr' },
-  { key: 'Boissons', label: 'Boissons', img: '/images/dishes_grid_4.jpg', quad: 'quad-tr' }
+  { key: 'Boissons', label: 'Boissons', img: '/images/plats/jus-bissap.jpg', quad: 'quad-full' }
 ];
 
 const VALID_HOME_CATS = new Set(CATEGORY_TABS.map(t => t.key));
@@ -316,7 +318,7 @@ export default function AccueilClientPage() {
           </div>
 
           {/* Category Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             {CATEGORY_TABS.map(tab => {
               const isActive = homeFiltersReady && selectedCategory === tab.key;
               return (

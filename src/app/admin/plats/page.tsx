@@ -24,7 +24,7 @@ export default function AdminPlatsPage() {
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [editingDish, setEditingDish] = useState<Dish | null>(null);
   const [newName, setNewName] = useState('');
-  const [newCategory, setNewCategory] = useState<Dish['category']>('Plats');
+  const [newCategory, setNewCategory] = useState<Dish['category']>('Riz & Tô');
   const [newPrice, setNewPrice] = useState('1000');
   const [newMode, setNewMode] = useState<Dish['availability_mode']>('daily');
   const [newDailySection, setNewDailySection] = useState<DailySection>('autres');
@@ -195,7 +195,7 @@ export default function AdminPlatsPage() {
   const openCreateModal = () => {
     setEditingDish(null);
     setNewName('');
-    setNewCategory('Plats');
+    setNewCategory('Riz & Tô');
     setNewPrice('1000');
     setNewMode('daily');
     setNewDailySection('autres');
@@ -384,11 +384,13 @@ export default function AdminPlatsPage() {
                 }
                 className="w-full px-3 py-2 rounded-xl border border-stone-300 font-semibold bg-white"
               >
-                <option value="Plats">Plats</option>
+                <option value="Riz & Tô">Riz &amp; Tô</option>
                 <option value="Soupes">Soupes</option>
-                <option value="Pizzas">Pizzas</option>
                 <option value="Poulets">Poulets</option>
                 <option value="Grillades">Grillades</option>
+                <option value="Accompagnements">Accompagnements</option>
+                <option value="Pizzas">Pizzas</option>
+                <option value="Fast-food">Fast-food</option>
                 <option value="Salades">Salades</option>
                 <option value="Boissons">Boissons</option>
               </select>
@@ -599,7 +601,7 @@ export default function AdminPlatsPage() {
         </div>
 
         <div className="flex items-center gap-1.5 text-xs overflow-x-auto no-scrollbar pb-1">
-          {['Tous', 'Menu du Jour', 'Sur Commande', 'Plats', 'Soupes', 'Pizzas', 'Poulets', 'Grillades', 'Salades', 'Boissons'].map(cat => (
+          {['Tous', 'Menu du Jour', 'Sur Commande', 'Riz & Tô', 'Soupes', 'Poulets', 'Grillades', 'Accompagnements', 'Pizzas', 'Fast-food', 'Salades', 'Boissons'].map(cat => (
             <button
               key={cat}
               onClick={() => setFilter(cat)}

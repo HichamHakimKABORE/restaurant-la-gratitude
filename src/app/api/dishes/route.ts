@@ -25,13 +25,16 @@ export const revalidate = 0;
 const CACHE_TTL_MS = 10000; // 10 seconds server RAM cache (invalidated immediately on any write)
 
 const ALLOWED_CATEGORIES = new Set([
-  'Plats',
-  'Pizzas',
-  'Salades',
-  'Poulets',
+  'Riz & Tô',
   'Soupes',
+  'Poulets',
   'Grillades',
-  'Boissons'
+  'Accompagnements',
+  'Pizzas',
+  'Fast-food',
+  'Salades',
+  'Boissons',
+  'Plats'
 ]);
 const ALLOWED_MODES = new Set(['daily', 'always', 'order']);
 const ALLOWED_DAILY_SECTIONS = new Set([
