@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import {
   ensureNeonSchema,
   getMemoryGallery,
+  isMemoryFallbackAllowed,
+  DB_UNAVAILABLE_ERROR,
   invalidateGalleryCache,
   recordAdminAuditLog,
   GalleryImage
@@ -93,6 +95,12 @@ export async function POST(request: Request) {
     }
 
     const sql = await ensureNeonSchema();
+    if (!sql && !isMemoryFallbackAllowed()) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_ERROR },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
     invalidateGalleryCache();
 
     if (sql) {
@@ -201,6 +209,12 @@ export async function PATCH(request: Request) {
     }
 
     const sql = await ensureNeonSchema();
+    if (!sql && !isMemoryFallbackAllowed()) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_ERROR },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
     invalidateGalleryCache();
 
     if (sql) {
@@ -353,6 +367,12 @@ export async function DELETE(request: Request) {
     }
 
     const sql = await ensureNeonSchema();
+    if (!sql && !isMemoryFallbackAllowed()) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_ERROR },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
     invalidateGalleryCache();
 
     if (sql) {

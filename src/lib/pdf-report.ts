@@ -1,7 +1,11 @@
 'use client';
 
-import { sortDailyMenuDishes, type DailyMenuRecord, type RestaurantSettings } from './db';
+import { getDailyMenuGroupLabel, sortDailyMenuDishes, type DailyMenuRecord, type RestaurantSettings } from './db';
 import { joinPhoneNumbers } from './phone';
+
+export function getCleanDishSpecialty(dish: { name: string; category?: string }): string {
+  return getDailyMenuGroupLabel(dish).replace(/^\d+\.\s*/, '');
+}
 
 const PAGE_WIDTH = 595;
 const PAGE_HEIGHT = 842;
@@ -107,7 +111,7 @@ class PdfPageBuilder {
       cmds.push('0.980 0.940 0.880 rg');
       cmds.push(`BT /F1 8.5 Tf ${MARGIN_X} ${PAGE_HEIGHT - 66} Td ${pdfTextLiteral(this.subHeader)} Tj ET`);
 
-      const todayLabel = `Genere le ${new Date().toLocaleDateString('fr-FR', {
+      const todayLabel = `Généré le ${new Date().toLocaleDateString('fr-FR', {
         day: '2-digit',
         month: 'long',
         year: 'numeric'
@@ -249,7 +253,7 @@ export function downloadMenuReportsPdf(
   doc.drawText(
     MARGIN_X + 12,
     doc.y - 11,
-    `Periode : ${reports.length} ${reports.length > 1 ? 'journees selectionnees' : 'journee selectionnee'}`,
+    `Période : ${reports.length} ${reports.length > 1 ? 'journées sélectionnées' : 'journée sélectionnée'}`,
     'F2',
     9.5,
     '0.533 0.075 0.075'
@@ -264,7 +268,7 @@ export function downloadMenuReportsPdf(
   doc.drawText(
     MARGIN_X + 12,
     doc.y - 24,
-    'Classement automatique : Plats de Riz, Soupes, Accompagnements, Grillades et Boissons.',
+    'Classement automatique : Plats de Riz, Soupes, Tô & Plats Traditionnels, Grillades et Jus Naturels / Gapal.',
     'F1',
     8,
     '0.420 0.380 0.350'
@@ -273,10 +277,10 @@ export function downloadMenuReportsPdf(
 
   const drawTableHeader = () => {
     doc.drawFilledRect(MARGIN_X, doc.y - 16, CONTENT_WIDTH, 18, '0.961 0.922 0.878', '0.871 0.776 0.655');
-    doc.drawText(MARGIN_X + 6, doc.y - 10, 'N.', 'F2', 8);
-    doc.drawText(MARGIN_X + 28, doc.y - 10, 'Plat', 'F2', 8);
-    doc.drawText(MARGIN_X + 275, doc.y - 10, 'Categorie', 'F2', 8);
-    doc.drawText(MARGIN_X + 365, doc.y - 10, 'Prix FCFA', 'F2', 8);
+    doc.drawText(MARGIN_X + 6, doc.y - 10, 'N°', 'F2', 8);
+    doc.drawText(MARGIN_X + 26, doc.y - 10, 'Plat', 'F2', 8);
+    doc.drawText(MARGIN_X + 240, doc.y - 10, 'Spécialité', 'F2', 8);
+    doc.drawText(MARGIN_X + 372, doc.y - 10, 'Prix FCFA', 'F2', 8);
     doc.drawText(MARGIN_X + 448, doc.y - 10, 'Statut', 'F2', 8);
     doc.y -= 18;
   };
@@ -306,7 +310,7 @@ export function downloadMenuReportsPdf(
     if (sorted.length === 0) {
       doc.ensureSpace(20);
       doc.drawFilledRect(MARGIN_X, doc.y - 16, CONTENT_WIDTH, 18, '1 1 1', '0.918 0.847 0.745');
-      doc.drawText(MARGIN_X + 12, doc.y - 10, 'Aucun plat enregistre pour cette date.', 'F1', 8.5, '0.50 0.45 0.42');
+      doc.drawText(MARGIN_X + 12, doc.y - 10, 'Aucun plat enregistré pour cette date.', 'F1', 8.5, '0.50 0.45 0.42');
       doc.y -= 20;
     } else {
       for (let i = 0; i < sorted.length; i++) {
@@ -321,9 +325,9 @@ export function downloadMenuReportsPdf(
         const bg = i % 2 === 0 ? '1 0.992 0.976' : '0.984 0.961 0.929';
         doc.drawFilledRect(MARGIN_X, doc.y - 16, CONTENT_WIDTH, 17, bg, '0.918 0.847 0.745');
         doc.drawText(MARGIN_X + 6, doc.y - 10, String(i + 1), 'F1', 8, '0.45 0.42 0.40');
-        doc.drawText(MARGIN_X + 28, doc.y - 10, truncateText(dish.name || '', 44), 'F2', 8.2);
-        doc.drawText(MARGIN_X + 275, doc.y - 10, truncateText(dish.category || '', 16), 'F1', 8);
-        doc.drawText(MARGIN_X + 365, doc.y - 10, formatPriceText(dish.price), 'F2', 8.2, '0.533 0.075 0.075');
+        doc.drawText(MARGIN_X + 26, doc.y - 10, truncateText(dish.name || '', 38), 'F2', 8.2);
+        doc.drawText(MARGIN_X + 240, doc.y - 10, truncateText(getCleanDishSpecialty(dish), 28), 'F1', 8);
+        doc.drawText(MARGIN_X + 372, doc.y - 10, formatPriceText(dish.price), 'F2', 8.2, '0.533 0.075 0.075');
 
         const statusLabel =
           dish.stock_status === 'low'

@@ -3,6 +3,8 @@ import { randomBytes } from 'node:crypto';
 import {
   ensureNeonSchema,
   getMemoryDishes,
+  isMemoryFallbackAllowed,
+  DB_UNAVAILABLE_ERROR,
   invalidateDishesCache,
   invalidateMenuHistoryCache,
   getLogicalMenuDate,
@@ -157,6 +159,12 @@ export async function PATCH(request: Request) {
   try {
     const body = parsed.data;
     const sql = await ensureNeonSchema();
+    if (!sql && !isMemoryFallbackAllowed()) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_ERROR },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
     const todayStr = getLogicalMenuDate();
 
     // Action spéciale : réinitialiser (tout décocher) ou tout cocher d'un seul coup
@@ -407,6 +415,12 @@ export async function POST(request: Request) {
     const slug = `${baseSlug}-${randomBytes(4).toString('hex')}`;
 
     const sql = await ensureNeonSchema();
+    if (!sql && !isMemoryFallbackAllowed()) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_ERROR },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
     const opts = sanitizeDishOptions(options_json) || [];
     const cleanDescription = sanitizeText(description, 600);
     const roundedPrice = Math.round(cleanPrice);
@@ -488,6 +502,12 @@ export async function DELETE(request: Request) {
     }
 
     const sql = await ensureNeonSchema();
+    if (!sql && !isMemoryFallbackAllowed()) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_ERROR },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
     const todayStr = getLogicalMenuDate();
     if (sql) {
       await sql`DELETE FROM dishes WHERE id = ${id}`;

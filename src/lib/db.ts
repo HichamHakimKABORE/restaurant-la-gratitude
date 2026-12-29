@@ -358,6 +358,13 @@ export function getNeonClient() {
   return neon(cleanUrl);
 }
 
+export function isMemoryFallbackAllowed(): boolean {
+  return process.env.NODE_ENV !== 'production';
+}
+
+export const DB_UNAVAILABLE_ERROR =
+  'Base de données indisponible. Vos modifications n’ont pas été enregistrées. Réessayez dans quelques instants.';
+
 export function invalidateDishesCache() {
   global._dishesCache = undefined;
 }
@@ -727,20 +734,6 @@ export async function ensureNeonSchema() {
           WHERE availability_mode = 'daily'
         `;
       }
-
-      // Correction unique de l'ancien numéro incohérent (60 18 65 25).
-      // Ne touche jamais à un numéro modifié volontairement depuis l'admin.
-      await sql`
-        UPDATE restaurant_settings
-        SET phone = '+226 02 80 99 06', whatsapp = '22602809906'
-        WHERE id = 1
-          AND (
-            phone IS NULL
-            OR phone LIKE '%60%18%'
-            OR whatsapp IS NULL
-            OR whatsapp LIKE '%6018%'
-          )
-      `;
 
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS schema_version INTEGER DEFAULT 0`;
       await sql`UPDATE restaurant_settings SET schema_version = ${CURRENT_SCHEMA_VERSION} WHERE id = 1`;

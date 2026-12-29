@@ -26,11 +26,15 @@ export default function AdminLoginPage() {
         localStorage.removeItem('admin_logged_out');
         const params = new URLSearchParams(window.location.search);
         const next = params.get('next');
-        let safeNext = '/admin';
+        let safeNext = '/admin/menu-du-jour';
         if (next && !next.startsWith('//') && !next.includes('\\') && !/[\r\n]/.test(next)) {
           try {
             const resolved = new URL(next, 'http://localhost');
-            if (resolved.origin === 'http://localhost' && resolved.pathname.startsWith('/admin')) {
+            if (
+              resolved.origin === 'http://localhost' &&
+              resolved.pathname.startsWith('/admin') &&
+              resolved.pathname !== '/admin'
+            ) {
               safeNext = `${resolved.pathname}${resolved.search}`;
             }
           } catch {}

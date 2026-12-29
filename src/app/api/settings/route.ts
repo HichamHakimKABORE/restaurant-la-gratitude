@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import {
   ensureNeonSchema,
   getMemorySettings,
+  isMemoryFallbackAllowed,
+  DB_UNAVAILABLE_ERROR,
   invalidateSettingsCache,
   recordAdminAuditLog,
   type RestaurantSettings
@@ -101,6 +103,14 @@ export async function PATCH(request: Request) {
       (typeof new_admin_email === 'string' && new_admin_email.trim() !== '') ||
       (typeof new_admin_password === 'string' && new_admin_password.trim() !== '');
 
+    const sql = await ensureNeonSchema();
+    if (!sql && !isMemoryFallbackAllowed()) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_ERROR },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
     if (wantsCredentialsChange) {
       const pwdChangeLimit = rateLimit(`pwd-change:${clientIp}`, 5, 15 * 60_000);
       if (!pwdChangeLimit.allowed) {
@@ -172,7 +182,6 @@ export async function PATCH(request: Request) {
     const cleanAddress = address !== undefined ? sanitizeText(address, 240) || null : null;
     const cleanHours = opening_hours !== undefined ? sanitizeText(opening_hours, 140) || null : null;
 
-    const sql = await ensureNeonSchema();
     invalidateSettingsCache();
     if (sql) {
       await sql`

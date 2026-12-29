@@ -30,12 +30,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.85
-    },
-    {
-      url: `${BASE_URL}/commander`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.8
     }
   ];
 }

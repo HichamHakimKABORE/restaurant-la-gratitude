@@ -6,7 +6,7 @@ import AdminShell from '@/components/AdminShell';
 import { formatCFA, useCart } from '@/components/CartContext';
 import { PrinterIcon, CheckIcon, ChefHatIcon, BoltIcon, CloseIcon } from '@/components/Icons';
 import { sortDailyMenuDishes, getLogicalMenuDate, type DailyMenuRecord } from '@/lib/db';
-import { downloadMenuReportsPdf, printWithAutoDocumentTitle } from '@/lib/pdf-report';
+import { downloadMenuReportsPdf, getCleanDishSpecialty, printWithAutoDocumentTitle } from '@/lib/pdf-report';
 import { joinPhoneNumbers } from '@/lib/phone';
 
 export default function AdminRapportMenusPage() {
@@ -196,7 +196,7 @@ export default function AdminRapportMenusPage() {
   const handleExportCsv = () => {
     if (displayedReports.length === 0) return;
     const rows: string[] = [
-      'Date;Plat;Categorie;Prix FCFA;Statut'
+      'Date;Plat;Spécialité;Prix FCFA;Statut'
     ];
     for (const rep of displayedReports) {
       const sorted = sortDailyMenuDishes(rep.dishes_json || []);
@@ -208,8 +208,8 @@ export default function AdminRapportMenusPage() {
             ? 'Disponible'
             : 'Non disponible';
         const safeName = sanitizeCsvCell(d.name || '');
-        const safeCat = sanitizeCsvCell(d.category || '');
-        rows.push(`${sanitizeCsvCell(rep.menu_date)};${safeName};${safeCat};${Number(d.price) || 0};${st}`);
+        const safeSpecialty = sanitizeCsvCell(getCleanDishSpecialty(d));
+        rows.push(`${sanitizeCsvCell(rep.menu_date)};${safeName};${safeSpecialty};${Number(d.price) || 0};${st}`);
       }
     }
     const csvContent = '\uFEFF' + rows.join('\r\n');
@@ -223,6 +223,19 @@ export default function AdminRapportMenusPage() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     showToast('Fichier Excel (.csv) téléchargé !');
+  };
+
+  const applyDateRange = (nextStart: string, nextEnd: string) => {
+    setFilterStartDate(nextStart);
+    setFilterEndDate(nextEnd);
+    const matching = reports
+      .filter(r => {
+        if (nextStart && r.menu_date < nextStart) return false;
+        if (nextEnd && r.menu_date > nextEnd) return false;
+        return true;
+      })
+      .map(r => r.menu_date);
+    setSelectedDates(matching);
   };
 
   const formatDateFr = (isoStr: string) => {
@@ -319,22 +332,19 @@ export default function AdminRapportMenusPage() {
               <input
                 type="date"
                 value={filterStartDate}
-                onChange={e => setFilterStartDate(e.target.value)}
+                onChange={e => applyDateRange(e.target.value, filterEndDate)}
                 className="px-2 py-1 rounded-lg border border-[#dec6a7] bg-white text-xs font-bold"
               />
               <span className="font-bold text-stone-600">Au :</span>
               <input
                 type="date"
                 value={filterEndDate}
-                onChange={e => setFilterEndDate(e.target.value)}
+                onChange={e => applyDateRange(filterStartDate, e.target.value)}
                 className="px-2 py-1 rounded-lg border border-[#dec6a7] bg-white text-xs font-bold"
               />
               {(filterStartDate || filterEndDate) && (
                 <button
-                  onClick={() => {
-                    setFilterStartDate('');
-                    setFilterEndDate('');
-                  }}
+                  onClick={() => applyDateRange('', '')}
                   className="text-xs text-rose-700 font-bold hover:underline"
                 >
                   Effacer
@@ -475,7 +485,7 @@ export default function AdminRapportMenusPage() {
                         <tr className="bg-[#f5ebe0] text-[#2b1810] border-b border-[#dec6a7]">
                           <th className="py-2 px-3 font-extrabold">N°</th>
                           <th className="py-2 px-3 font-extrabold">Plat (Classé : Riz, Soupes...)</th>
-                          <th className="py-2 px-3 font-extrabold">Catégorie</th>
+                          <th className="py-2 px-3 font-extrabold">Spécialité</th>
                           <th className="py-2 px-3 font-extrabold">Prix FCFA</th>
                           <th className="py-2 px-3 font-extrabold">Statut</th>
                         </tr>
@@ -486,7 +496,7 @@ export default function AdminRapportMenusPage() {
                             <tr key={dish.id || idx} className="hover:bg-amber-50/50">
                               <td className="py-2 px-3 text-stone-500 font-mono">{idx + 1}</td>
                               <td className="py-2 px-3 font-bold text-[#2b1810]">{dish.name}</td>
-                              <td className="py-2 px-3 text-stone-600">{dish.category}</td>
+                              <td className="py-2 px-3 text-stone-600">{getCleanDishSpecialty(dish)}</td>
                               <td className="py-2 px-3 font-extrabold text-[#881313] whitespace-nowrap">
                                 {formatCFA(dish.price)}
                               </td>

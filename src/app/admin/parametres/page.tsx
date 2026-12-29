@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AdminShell from '@/components/AdminShell';
 import { useCart } from '@/components/CartContext';
+import { QrCodeIcon } from '@/components/Icons';
 
 export default function AdminParametresPage() {
   const router = useRouter();
@@ -25,7 +27,48 @@ export default function AdminParametresPage() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [loggingOutAll, setLoggingOutAll] = useState(false);
   const { showToast, setSettings } = useCart();
+
+  const handleLogoutAllDevices = async () => {
+    if (loggingOutAll) return;
+    if (
+      !confirm(
+        'Voulez-vous vraiment déconnecter tous les appareils connectés à l’espace Administrateur ?'
+      )
+    ) {
+      return;
+    }
+    setLoggingOutAll(true);
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'logout_all' })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        showToast('Session expirée. Veuillez vous reconnecter.');
+        router.push('/admin/login');
+        return;
+      }
+      if (!res.ok) {
+        showToast(data.error || 'Impossible de déconnecter les autres appareils.');
+        return;
+      }
+      localStorage.setItem('admin_logged_out', 'true');
+      try {
+        sessionStorage.removeItem('gratitude_gallery_cache_v2');
+        sessionStorage.removeItem('gratitude_dishes_cache_v3');
+      } catch {}
+      showToast('Tous les appareils ont été déconnectés.');
+      router.push('/admin/login');
+    } catch {
+      showToast('Erreur réseau lors de la déconnexion globale.');
+    } finally {
+      setLoggingOutAll(false);
+    }
+  };
 
   useEffect(() => {
     fetch('/api/settings', { cache: 'no-store' })
@@ -329,10 +372,37 @@ export default function AdminParametresPage() {
           <button
             disabled={saving}
             onClick={handleSaveSettings}
-            className="w-full py-3 px-4 rounded-xl bg-[#881313] hover:bg-[#a81c1c] text-white font-extrabold text-xs shadow-lg transition disabled:opacity-50"
+            className="touch-manipulation w-full py-3 px-4 rounded-xl bg-[#881313] hover:bg-[#a81c1c] active:scale-95 text-white font-extrabold text-xs shadow-lg transition disabled:opacity-50"
           >
             {saving ? 'Enregistrement...' : 'Enregistrer les paramètres'}
           </button>
+
+          <div className="w-full pt-4 border-t border-[#dec6a7] space-y-2">
+            <p className="text-[11px] font-bold text-stone-600">
+              Affiche à poser sur les tables du restaurant :
+            </p>
+            <Link
+              href="/admin/qr-code"
+              className="touch-manipulation w-full py-2.5 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-[#2b1810] border border-amber-400 font-extrabold text-xs shadow-sm inline-flex items-center justify-center gap-2 transition"
+            >
+              <QrCodeIcon className="w-4 h-4 text-[#881313] shrink-0" />
+              <span>Imprimer les QR Codes des tables</span>
+            </Link>
+          </div>
+
+          <div className="w-full pt-4 border-t border-[#dec6a7] space-y-2">
+            <p className="text-[11px] font-bold text-stone-600">
+              Sécurité des sessions ouvertes :
+            </p>
+            <button
+              type="button"
+              disabled={loggingOutAll}
+              onClick={handleLogoutAllDevices}
+              className="touch-manipulation w-full py-2.5 px-4 rounded-xl bg-white hover:bg-rose-50 active:scale-95 disabled:opacity-50 text-rose-700 border border-rose-300 font-extrabold text-xs shadow-sm transition"
+            >
+              {loggingOutAll ? 'Déconnexion...' : 'Déconnecter tous les appareils'}
+            </button>
+          </div>
         </div>
       </div>
     </AdminShell>

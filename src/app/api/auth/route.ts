@@ -9,7 +9,7 @@ import {
   setAdminSession,
   verifyAdminCredentials
 } from '@/lib/auth-server';
-import { ensureNeonSchema, recordAdminAuditLog } from '@/lib/db';
+import { ensureNeonSchema, isMemoryFallbackAllowed, DB_UNAVAILABLE_ERROR, recordAdminAuditLog } from '@/lib/db';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { isAllowedOrigin } from '@/lib/csrf';
 import { readJsonObjectBody } from '@/lib/request-body';
@@ -36,9 +36,28 @@ export async function POST(request: Request) {
 
     if (body.action === 'logout') {
       if (await hasAdminSession()) {
-        await revokeAllAdminSessions().catch(() => {});
         await recordAdminAuditLog('admin_logout', null, 'Déconnexion administrateur', clientIp).catch(() => {});
       }
+      clearAdminSession();
+      return NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
+    }
+
+    if (body.action === 'logout_all') {
+      if (!(await hasAdminSession())) {
+        return NextResponse.json(
+          { ok: false, error: 'Session expirée. Veuillez vous reconnecter.' },
+          { status: 401, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+      const sql = await ensureNeonSchema();
+      if (!sql && !isMemoryFallbackAllowed()) {
+        return NextResponse.json(
+          { ok: false, error: DB_UNAVAILABLE_ERROR },
+          { status: 503, headers: { 'Cache-Control': 'no-store' } }
+        );
+      }
+      await revokeAllAdminSessions();
+      await recordAdminAuditLog('admin_logout_all', null, 'Déconnexion de tous les appareils', clientIp).catch(() => {});
       clearAdminSession();
       return NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
     }

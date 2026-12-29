@@ -96,12 +96,6 @@ export default function AdminShell({
 
   const navLinks = [
     {
-      href: '/admin',
-      label: 'Tableau de bord',
-      shortLabel: 'Accueil',
-      icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3'
-    },
-    {
       href: '/admin/menu-du-jour',
       label: 'Menu du jour (Riz, Soupes...)',
       shortLabel: 'Menu Jour',
@@ -114,22 +108,16 @@ export default function AdminShell({
       icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'
     },
     {
-      href: '/admin/rapport-menus',
-      label: 'Rapports & PDF Menus',
-      shortLabel: 'Rapports PDF',
-      icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
-    },
-    {
       href: '/admin/galerie',
       label: 'Galerie Photos',
       shortLabel: 'Galerie',
       icon: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'
     },
     {
-      href: '/admin/qr-code',
-      label: 'QR Code Tables',
-      shortLabel: 'QR Code',
-      icon: 'M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 3h3v3h-3v-3zm3-3h3v3h-3v-3z'
+      href: '/admin/rapport-menus',
+      label: 'Rapports & PDF Menus',
+      shortLabel: 'Rapports PDF',
+      icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
     },
     {
       href: '/admin/parametres',
@@ -249,7 +237,7 @@ export default function AdminShell({
 
       {!dbConnected && (
         <div className="relative z-20 bg-amber-700 text-amber-50 px-4 py-2 text-xs font-bold text-center border-b border-amber-900 shadow-inner print:hidden">
-          Attention : la base de donnees distante Neon (DATABASE_URL) n est pas connectee. Les donnees actuelles sont conservees en memoire temporaire et seront reinitialisees au prochain redemarrage du serveur.
+          Attention : la base de données n’est pas connectée. Les modifications sont bloquées tant que la connexion n’est pas rétablie.
         </div>
       )}
 
@@ -370,13 +358,7 @@ export default function AdminShell({
         className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-r from-[#590b0b] via-[#7a1212] to-[#4c0909] text-white border-t-2 border-[#eab308] shadow-[0_-6px_20px_rgba(0,0,0,0.3)] print:hidden"
       >
         <div className="grid grid-cols-5 gap-0.5 px-1 py-1.5 max-w-md mx-auto">
-          {[
-            navLinks[0], // Accueil
-            navLinks[1], // Menu Jour
-            navLinks[2], // Plats
-            navLinks[3], // Rapports PDF
-            navLinks[4]  // Galerie
-          ].map(item => {
+          {navLinks.map(item => {
             const isActive = activePath === item.href;
             return (
               <Link

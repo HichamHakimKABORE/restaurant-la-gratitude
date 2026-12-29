@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import {
   ensureNeonSchema,
   getMemoryMenuHistory,
-  getMemoryDishes,
-  getMemoryOrders,
+  isMemoryFallbackAllowed,
+  DB_UNAVAILABLE_ERROR,
   invalidateMenuHistoryCache,
   getLogicalMenuDate,
   sortDailyMenuDishes,
@@ -97,35 +97,13 @@ export async function GET(request: Request) {
         `;
       }
 
-      const orderStats =
-        startDate && endDate
-          ? await sql`
-              SELECT TO_CHAR(created_at, 'YYYY-MM-DD') AS order_date, COUNT(*)::int AS count, COALESCE(SUM(total_cfa), 0)::int AS revenue
-              FROM orders
-              WHERE created_at >= ${startDate}::date AND created_at < (${endDate}::date + INTERVAL '1 day')
-              GROUP BY TO_CHAR(created_at, 'YYYY-MM-DD')
-            `
-          : await sql`
-              SELECT TO_CHAR(created_at, 'YYYY-MM-DD') AS order_date, COUNT(*)::int AS count, COALESCE(SUM(total_cfa), 0)::int AS revenue
-              FROM orders
-              WHERE created_at >= NOW() - INTERVAL '400 days'
-              GROUP BY TO_CHAR(created_at, 'YYYY-MM-DD')
-            `;
-
-      const statsMap = new Map<string, { count: number; revenue: number }>();
-      for (const st of orderStats) {
-        statsMap.set(st.order_date, { count: st.count, revenue: st.revenue });
-      }
-
       const reports: DailyMenuRecord[] = rows.map(r => ({
         id: r.id,
         menu_date: r.menu_date,
         dishes_json: Array.isArray(r.dishes_json) ? r.dishes_json : JSON.parse(r.dishes_json || '[]'),
         total_dishes: r.total_dishes || 0,
         notes: r.notes || '',
-        created_at: r.created_at,
-        orders_count: statsMap.get(r.menu_date)?.count || 0,
-        revenue_cfa: statsMap.get(r.menu_date)?.revenue || 0
+        created_at: r.created_at
       }));
 
       return NextResponse.json({ reports }, { headers: { 'Cache-Control': 'no-store' } });
@@ -133,24 +111,12 @@ export async function GET(request: Request) {
 
     // Memory fallback
     let history = getMemoryMenuHistory();
-    const orders = getMemoryOrders();
-
-    const statsMap = new Map<string, { count: number; revenue: number }>();
-    for (const o of orders) {
-      const d = o.created_at.slice(0, 10);
-      const curr = statsMap.get(d) || { count: 0, revenue: 0 };
-      statsMap.set(d, { count: curr.count + 1, revenue: curr.revenue + o.total_cfa });
-    }
 
     if (startDate && endDate) {
       history = history.filter(h => h.menu_date >= startDate && h.menu_date <= endDate);
     }
 
-    const reports: DailyMenuRecord[] = history.map(h => ({
-      ...h,
-      orders_count: statsMap.get(h.menu_date)?.count || 0,
-      revenue_cfa: statsMap.get(h.menu_date)?.revenue || 0
-    }));
+    const reports: DailyMenuRecord[] = history.map(h => ({ ...h }));
 
     return NextResponse.json({ reports }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
@@ -199,6 +165,12 @@ export async function POST(request: Request) {
     const totalDishes = dishesList.length;
 
     const sql = await ensureNeonSchema();
+    if (!sql && !isMemoryFallbackAllowed()) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_ERROR },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
 
     if (sql) {
       await sql`
@@ -277,6 +249,12 @@ export async function DELETE(request: Request) {
     }
 
     const sql = await ensureNeonSchema();
+    if (!sql && !isMemoryFallbackAllowed()) {
+      return NextResponse.json(
+        { error: DB_UNAVAILABLE_ERROR },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
     invalidateMenuHistoryCache();
 
     if (sql) {
