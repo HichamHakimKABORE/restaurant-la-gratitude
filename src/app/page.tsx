@@ -17,9 +17,9 @@ const CATEGORY_TABS = [
   { key: 'Poulets', label: 'Poulets', img: '/images/plats/poulet-flambe.jpg', quad: 'quad-full' },
   { key: 'Grillades', label: 'Grillades', img: '/images/plats/brochettes-kaya.jpg', quad: 'quad-full' },
   { key: 'Accompagnements', label: 'Accomp.', img: '/images/plats/alloco.jpg', quad: 'quad-full' },
-  { key: 'Pizzas', label: 'Pizzas', img: '/images/dishes_grid_2.jpg', quad: 'quad-bl' },
-  { key: 'Fast-food', label: 'Fast-food', img: '/images/dishes_grid_3.jpg', quad: 'quad-br' },
-  { key: 'Salades', label: 'Salades', img: '/images/dishes_grid_3.jpg', quad: 'quad-tr' },
+  { key: 'Pizzas', label: 'Pizzas', img: '/images/plats/pizza-gratitude.jpg', quad: 'quad-full' },
+  { key: 'Fast-food', label: 'Fast-food', img: '/images/plats/sandwich-1000.jpg', quad: 'quad-full' },
+  { key: 'Salades', label: 'Salades', img: '/images/plats/salade-gratitude.jpg', quad: 'quad-full' },
   { key: 'Boissons', label: 'Boissons', img: '/images/plats/jus-bissap.jpg', quad: 'quad-full' }
 ];
 
