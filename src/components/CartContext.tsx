@@ -426,17 +426,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* FENÊTRE DE COMMANDE PAR TÉLÉPHONE DU PLAT CHOISI */}
+      {/* FENÊTRE DE COMMANDE PAR TÉLÉPHONE DU PLAT CHOISI (Compacte pour tout afficher sans déborder sur téléphone) */}
       {modalDish && (
         <div
-          className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overscroll-none"
+          className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 backdrop-blur-sm p-2.5 sm:p-4 overscroll-none"
           onClick={() => setModalDish(null)}
         >
           <div
-            className="bg-[#fffcf7] text-[#2b1810] border-2 border-[#881313] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto"
+            className="bg-[#fffcf7] text-[#2b1810] border-2 border-[#881313] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl max-h-[92vh] overflow-y-auto"
             onClick={e => e.stopPropagation()}
           >
-            <div className="relative h-44 bg-stone-900">
+            {/* En-tête Desktop : photo bandeau compacte */}
+            <div className="hidden sm:block relative h-36 bg-stone-900">
               <div
                 className={`w-full h-full dish-photo ${modalDish.image_quadrant}`}
                 style={{ backgroundImage: `url('${safeCssImageUrl(modalDish.image_url)}')` }}
@@ -445,61 +446,105 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 type="button"
                 aria-label="Fermer la fenêtre du plat"
                 onClick={() => setModalDish(null)}
-                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/70 text-white font-bold flex items-center justify-center"
+                className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/70 hover:bg-black text-white font-bold flex items-center justify-center"
               >
                 <CloseIcon className="w-4 h-4" />
               </button>
-              <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#eab308] text-[#2b1810] font-extrabold text-xs shadow">
+              <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#eab308] text-[#2b1810] font-extrabold text-[11px] shadow">
                 {modalDish.availability_mode === 'daily'
                   ? 'Menu du Jour'
                   : 'Sur Commande'}
               </div>
-              <div className="absolute bottom-3 left-3 px-3 py-1 rounded-xl bg-black/80 text-[#facc15] font-extrabold text-sm whitespace-nowrap">
+              <div className="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-black/80 text-[#facc15] font-extrabold text-sm whitespace-nowrap">
                 {formatCFA(modalDish.price)}
               </div>
             </div>
 
-            <div className="p-5 space-y-4">
-              <div>
-                <span className="text-xs font-extrabold uppercase text-[#881313]">
-                  {modalDish.category}
-                </span>
-                <h3 className="text-lg font-extrabold text-[#2b1810]">
-                  {modalDish.name}
-                </h3>
-                <p className="text-xs text-stone-600 mt-1">
-                  {modalDish.description}
-                </p>
+            <div className="p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+              {/* En-tête Mobile : miniature à gauche + infos compactes à droite (gain ~100 px) */}
+              <div className="flex sm:hidden items-start gap-2.5">
+                <div className="w-20 h-20 rounded-xl overflow-hidden border border-[#d99b26] shrink-0 bg-stone-900">
+                  <div
+                    className={`w-full h-full dish-photo ${modalDish.image_quadrant}`}
+                    style={{ backgroundImage: `url('${safeCssImageUrl(modalDish.image_url)}')` }}
+                  />
+                </div>
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="flex items-start justify-between gap-1.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[10px] font-extrabold uppercase text-[#881313]">
+                        {modalDish.category}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded-full bg-[#eab308] text-[#2b1810] font-extrabold text-[9px] whitespace-nowrap">
+                        {modalDish.availability_mode === 'daily' ? 'Menu du Jour' : 'Sur Commande'}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Fermer la fenêtre du plat"
+                      onClick={() => setModalDish(null)}
+                      className="w-7 h-7 -mt-0.5 -mr-0.5 rounded-full bg-stone-200 text-stone-800 flex items-center justify-center shrink-0"
+                    >
+                      <CloseIcon className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <h3 className="text-sm font-extrabold text-[#2b1810] leading-snug line-clamp-2">
+                    {modalDish.name}
+                  </h3>
+                  <span className="inline-block font-extrabold text-sm text-[#991b1b] whitespace-nowrap">
+                    {formatCFA(modalDish.price)}
+                  </span>
+                </div>
               </div>
 
-              {/* Options Radio Pills */}
+              {/* Titre Desktop */}
+              <div className="hidden sm:block">
+                <span className="text-[11px] font-extrabold uppercase text-[#881313]">
+                  {modalDish.category}
+                </span>
+                <h3 className="text-lg font-extrabold text-[#2b1810] leading-tight">
+                  {modalDish.name}
+                </h3>
+              </div>
+
+              {modalDish.description && (
+                <p className="text-[11px] sm:text-xs text-stone-600 line-clamp-2 leading-snug">
+                  {modalDish.description}
+                </p>
+              )}
+
+              {/* Options Radio Pills (2 colonnes quand plusieurs choix) */}
               {Array.isArray(modalDish.options_json) &&
                 modalDish.options_json.length > 0 && (
-                  <div className="space-y-2">
-                    <label className="block text-xs font-extrabold text-[#2b1810]">
-                      Préférence / accompagnement disponible :
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] sm:text-xs font-extrabold text-[#2b1810]">
+                      Choix / préférence :
                     </label>
-                    <div className="grid grid-cols-1 gap-1.5 max-h-36 overflow-y-auto">
+                    <div
+                      className={`grid gap-1.5 max-h-32 overflow-y-auto ${
+                        modalDish.options_json.length >= 2 ? 'grid-cols-2' : 'grid-cols-1'
+                      }`}
+                    >
                       {modalDish.options_json.map(opt => (
                         <button
                           key={opt}
                           type="button"
                           onClick={() => setSelectedOpt(opt)}
-                          className={`w-full flex items-center justify-between p-2 rounded-xl border-2 cursor-pointer text-xs font-bold transition text-left ${
+                          className={`w-full flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl border-2 cursor-pointer text-[11px] font-bold transition text-left leading-tight ${
                             selectedOpt === opt
                               ? 'bg-amber-50 border-[#881313] text-[#881313]'
                               : 'bg-white border-stone-200 text-stone-700'
                           }`}
                         >
-                          <span>{opt}</span>
+                          <span className="line-clamp-2">{opt}</span>
                           <span
-                            className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                            className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${
                               selectedOpt === opt
                                 ? 'border-[#881313] bg-[#881313] text-white'
                                 : 'border-stone-400'
                             }`}
                           >
-                            {selectedOpt === opt ? <CheckIcon className="w-2.5 h-2.5" /> : null}
+                            {selectedOpt === opt ? <CheckIcon className="w-2 h-2" /> : null}
                           </span>
                         </button>
                       ))}
@@ -507,39 +552,47 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                   </div>
                 )}
 
-              {/* Quantité indicative */}
-              <div className="flex items-center justify-between bg-[#fdf5e8] px-3.5 py-2 rounded-xl border border-[#dec6a7] text-xs">
-                <span className="font-bold text-stone-700">Quantité souhaitée :</span>
-                <div className="flex items-center gap-3">
+              {/* Quantité + action discrète "+ Liste" (remplace l'ancien gros bouton du bas) */}
+              <div className="flex items-center justify-between gap-2 bg-[#fdf5e8] px-2.5 py-1.5 rounded-xl border border-[#dec6a7] text-xs">
+                <div className="flex items-center gap-2 min-w-0">
                   <button
                     type="button"
                     aria-label="Diminuer la quantité"
                     onClick={() => setModalQty(q => Math.max(1, q - 1))}
-                    className="font-extrabold text-base px-1.5 text-stone-700"
+                    className="w-7 h-7 rounded-lg bg-white border border-[#dec6a7] font-extrabold text-sm text-stone-700 flex items-center justify-center active:scale-95"
                   >
                     −
                   </button>
-                  <span className="font-extrabold text-sm">{modalQty}</span>
+                  <span className="font-extrabold text-sm w-4 text-center">{modalQty}</span>
                   <button
                     type="button"
                     aria-label="Augmenter la quantité"
                     onClick={() => setModalQty(q => q + 1)}
-                    className="font-extrabold text-base px-1.5 text-[#881313]"
+                    className="w-7 h-7 rounded-lg bg-white border border-[#dec6a7] font-extrabold text-sm text-[#881313] flex items-center justify-center active:scale-95"
                   >
                     +
                   </button>
-                  <span className="font-extrabold text-[#881313] ml-1 whitespace-nowrap">
-                    ({formatCFA(modalDish.price * modalQty)})
+                  <span className="font-extrabold text-xs sm:text-sm text-[#881313] whitespace-nowrap">
+                    {formatCFA(modalDish.price * modalQty)}
                   </span>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => addCurrentDishToSelection(modalDish, selectedOpt, modalQty)}
+                  className="touch-manipulation px-2.5 py-1.5 rounded-lg bg-amber-200/90 hover:bg-amber-300 active:scale-95 text-[#2b1810] border border-amber-400 font-extrabold text-[11px] whitespace-nowrap shrink-0 transition"
+                  title="Retenir ce plat et continuer à en choisir d'autres"
+                >
+                  + Liste
+                </button>
               </div>
 
               {/* Liste des autres plats déjà retenus par le client (si multi-plats) */}
               {selectionList.length > 0 && (
-                <div className="bg-amber-50 border border-amber-300 rounded-xl p-2.5 space-y-1.5 text-xs">
+                <div className="bg-amber-50 border border-amber-300 rounded-xl p-2 space-y-1 text-[11px] max-h-24 overflow-y-auto">
                   <div className="flex items-center justify-between">
                     <span className="font-extrabold text-[#881313]">
-                      Déjà dans votre liste ({selectionList.length}) :
+                      Déjà retenus ({selectionList.length}) :
                     </span>
                     <button
                       type="button"
@@ -550,7 +603,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                     </button>
                   </div>
                   {selectionList.map(item => (
-                    <div key={item.cartKey} className="flex items-center justify-between text-[11px]">
+                    <div key={item.cartKey} className="flex items-center justify-between gap-2 text-[11px]">
                       <span className="truncate font-semibold">
                         {item.qty}x {item.name} {item.selectedOption ? `(${item.selectedOption})` : ''}
                       </span>
@@ -570,34 +623,33 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 </div>
               )}
 
-              {/* Commande directe : WhatsApp principal, Appeler secondaire, puis Ajouter un autre plat */}
-              <div className="space-y-2 pt-2 border-t border-stone-200">
+              {/* Commande directe : WhatsApp principal, numéros d'appel côte à côte sur 1 seule ligne */}
+              <div className="space-y-1.5 pt-1.5 border-t border-stone-200">
                 <a
                   href={getWhatsAppDirectUrl(modalDish, selectedOpt, modalQty)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="touch-manipulation w-full py-3 px-4 rounded-xl bg-[#16a34a] hover:bg-[#15803d] active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 whitespace-nowrap transition"
+                  className="touch-manipulation w-full py-2.5 px-3 rounded-xl bg-[#16a34a] hover:bg-[#15803d] active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 whitespace-nowrap transition"
                 >
                   <WhatsAppIcon className="w-4 h-4 shrink-0" />
                   <span>Commander sur WhatsApp</span>
                 </a>
-                {activePhoneList.map(num => (
-                  <a
-                    key={num}
-                    href={toTelHref(num)}
-                    className="touch-manipulation w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#881313] to-[#680e0e] hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-xs shadow flex items-center justify-center gap-2 whitespace-nowrap transition"
-                  >
-                    <PhoneIcon className="w-4 h-4 shrink-0" />
-                    <span>Appeler le {num}</span>
-                  </a>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => addCurrentDishToSelection(modalDish, selectedOpt, modalQty)}
-                  className="touch-manipulation w-full py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-[0.99] text-[#2b1810] border border-amber-400 font-extrabold text-xs transition"
+                <div
+                  className={`grid gap-1.5 ${
+                    activePhoneList.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
+                  }`}
                 >
-                  + Ajouter un autre plat
-                </button>
+                  {activePhoneList.map(num => (
+                    <a
+                      key={num}
+                      href={toTelHref(num)}
+                      className="touch-manipulation w-full py-2 px-2 rounded-xl bg-gradient-to-r from-[#881313] to-[#680e0e] hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-[11px] sm:text-xs shadow flex items-center justify-center gap-1 whitespace-nowrap transition"
+                    >
+                      <PhoneIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span>{activePhoneList.length > 1 ? num.replace('+226 ', '') : `Appeler le ${num}`}</span>
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
