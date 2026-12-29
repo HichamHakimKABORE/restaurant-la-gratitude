@@ -8,7 +8,7 @@ import { PhoneIcon, CompassIcon } from '@/components/Icons';
 
 export default function NotFoundPage() {
   const { settings } = useCart();
-  const phoneDisplay = settings.phone || '+226 02 80 99 06';
+  const phoneDisplay = settings.phone || '+226 77 00 78 49';
   const phoneTel = `tel:${phoneDisplay.replace(/\s+/g, '')}`;
 
   return (

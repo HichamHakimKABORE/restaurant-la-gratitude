@@ -13,8 +13,8 @@ export default function AdminParametresPage() {
   const [restSlogan, setRestSlogan] = useState(
     'Une cuisine savoureuse, un service de qualité !'
   );
-  const [restPhone, setRestPhone] = useState('+226 02 80 99 06');
-  const [restPhone2, setRestPhone2] = useState('');
+  const [restPhone, setRestPhone] = useState('+226 77 00 78 49');
+  const [restPhone2, setRestPhone2] = useState('+226 56 20 52 90');
   const [restAddress, setRestAddress] = useState(
     'Zagtouli, route de Bobo, Ouagadougou - Burkina Faso'
   );
@@ -84,7 +84,7 @@ export default function AdminParametresPage() {
           setRestSlogan(
             data.settings.slogan || 'Une cuisine savoureuse, un service de qualité !'
           );
-          setRestPhone(data.settings.phone || '+226 02 80 99 06');
+          setRestPhone(data.settings.phone || '+226 77 00 78 49');
           setRestPhone2(data.settings.phone_2 || '');
           setRestAddress(
             data.settings.address ||
@@ -107,7 +107,7 @@ export default function AdminParametresPage() {
     } else if (digits.length === 8) {
       digits = `226${digits}`;
     }
-    return digits || '22602809906';
+    return digits || '22677007849';
   };
 
   const handleSaveSettings = async () => {
@@ -239,7 +239,7 @@ export default function AdminParametresPage() {
                     type="text"
                     value={restPhone}
                     onChange={e => setRestPhone(e.target.value)}
-                    placeholder="+226 02 80 99 06"
+                    placeholder="+226 77 00 78 49"
                     maxLength={55}
                     required
                     className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 font-bold"

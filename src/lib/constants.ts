@@ -3,9 +3,9 @@
  * Les routes serveur lisent `restaurant_settings` en base (modifiable depuis
  * l'admin) et retombent sur ces valeurs si la base est indisponible.
  */
-export const RESTAURANT_WHATSAPP = '22602809906';
-export const RESTAURANT_PHONE_DISPLAY = '+226 02 80 99 06';
-export const RESTAURANT_PHONE_TEL = '+22602809906';
+export const RESTAURANT_WHATSAPP = '22677007849';
+export const RESTAURANT_PHONE_DISPLAY = '+226 77 00 78 49';
+export const RESTAURANT_PHONE_TEL = '+22677007849';
 export const RESTAURANT_NAME = 'Restaurant La Gratitude';
 export const TIMEZONE_OUAGA = 'Africa/Ouagadougou';
 

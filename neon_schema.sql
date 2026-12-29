@@ -70,8 +70,8 @@ CREATE TABLE IF NOT EXISTS restaurant_settings (
   restaurant_name VARCHAR(150) NOT NULL DEFAULT 'Restaurant La Gratitude',
   slogan VARCHAR(255) NOT NULL DEFAULT 'Une cuisine savoureuse, un service de qualité !',
   sub_slogan VARCHAR(255) NOT NULL DEFAULT 'Bon goût, bonne humeur !',
-  phone VARCHAR(60) NOT NULL DEFAULT '+226 02 80 99 06',
-  whatsapp VARCHAR(60) NOT NULL DEFAULT '22602809906',
+  phone VARCHAR(60) NOT NULL DEFAULT '+226 77 00 78 49',
+  whatsapp VARCHAR(60) NOT NULL DEFAULT '22677007849',
   address VARCHAR(255) NOT NULL DEFAULT 'Zagtouli, route de Bobo, Ouagadougou - Burkina Faso',
   opening_hours VARCHAR(150) NOT NULL DEFAULT 'Lundi - Dimanche de 07h00 à 23h00',
   daily_menu_date VARCHAR(20) DEFAULT '',
@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS restaurant_settings (
   admin_custom_password_hash TEXT,
   session_valid_after BIGINT DEFAULT 0,
   schema_version INTEGER DEFAULT 4,
-  phone_2 VARCHAR(60) DEFAULT '',
+  phone_2 VARCHAR(60) DEFAULT '+226 56 20 52 90',
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -118,14 +118,15 @@ CREATE TABLE IF NOT EXISTS daily_menu_history (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
-INSERT INTO restaurant_settings (id, restaurant_name, slogan, sub_slogan, phone, whatsapp, address, opening_hours)
+INSERT INTO restaurant_settings (id, restaurant_name, slogan, sub_slogan, phone, phone_2, whatsapp, address, opening_hours)
 VALUES (
   1,
   'Restaurant La Gratitude',
   'Une cuisine savoureuse, un service de qualité !',
   'Bon goût, bonne humeur !',
-  '+226 02 80 99 06',
-  '22602809906',
+  '+226 77 00 78 49',
+  '+226 56 20 52 90',
+  '22677007849',
   'Zagtouli, route de Bobo, Ouagadougou - Burkina Faso',
   'Lundi - Dimanche de 07h00 à 23h00'
 )

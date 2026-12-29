@@ -121,9 +121,9 @@ export const INITIAL_SETTINGS: RestaurantSettings = {
   restaurant_name: 'Restaurant La Gratitude',
   slogan: 'Une cuisine savoureuse, un service de qualité !',
   sub_slogan: 'Bon goût, bonne humeur !',
-  phone: '+226 02 80 99 06',
-  phone_2: '',
-  whatsapp: '22602809906',
+  phone: '+226 77 00 78 49',
+  phone_2: '+226 56 20 52 90',
+  whatsapp: '22677007849',
   address: 'Zagtouli, route de Bobo, Ouagadougou - Burkina Faso',
   opening_hours: 'Lundi - Dimanche de 07h00 à 23h00',
   open_time: '07:00',
@@ -357,7 +357,7 @@ export function invalidateMenuHistoryCache() {
   global._menuHistoryCache = undefined;
 }
 
-const CURRENT_SCHEMA_VERSION = 17;
+const CURRENT_SCHEMA_VERSION = 18;
 
 export async function ensureNeonSchema() {
   const sql = getNeonClient();
@@ -416,8 +416,8 @@ export async function ensureNeonSchema() {
           restaurant_name VARCHAR(150) NOT NULL DEFAULT 'Restaurant La Gratitude',
           slogan VARCHAR(255) NOT NULL DEFAULT 'Une cuisine savoureuse, un service de qualité !',
           sub_slogan VARCHAR(255) NOT NULL DEFAULT 'Bon goût, bonne humeur !',
-          phone VARCHAR(60) NOT NULL DEFAULT '+226 02 80 99 06',
-          whatsapp VARCHAR(60) NOT NULL DEFAULT '22602809906',
+          phone VARCHAR(60) NOT NULL DEFAULT '+226 77 00 78 49',
+          whatsapp VARCHAR(60) NOT NULL DEFAULT '22677007849',
           address VARCHAR(255) NOT NULL DEFAULT 'Zagtouli, route de Bobo, Ouagadougou - Burkina Faso',
           opening_hours VARCHAR(150) NOT NULL DEFAULT 'Lundi - Dimanche de 07h00 à 23h00',
           updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
@@ -511,6 +511,7 @@ export async function ensureNeonSchema() {
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_f2_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS poisson_braise_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS daily_always_ready_v1 BOOLEAN DEFAULT FALSE`;
+      await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS phones_update_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS open_time VARCHAR(5) DEFAULT '07:00'`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS close_time VARCHAR(5) DEFAULT '23:00'`;
 
@@ -538,7 +539,7 @@ export async function ensureNeonSchema() {
       await sql`CREATE INDEX IF NOT EXISTS admin_audit_logs_action_idx ON admin_audit_logs(action, created_at DESC)`;
 
       // Initialisation unique de la galerie photos (ne réinsère jamais les photos si l'admin les supprime ensuite)
-      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1, menu_group_v1, categories_reorg_v1, real_images_lot_f1_v1, real_images_lot_f2_v1, poisson_braise_v1, daily_always_ready_v1 FROM restaurant_settings WHERE id = 1`;
+      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1, menu_group_v1, categories_reorg_v1, real_images_lot_f1_v1, real_images_lot_f2_v1, poisson_braise_v1, daily_always_ready_v1, phones_update_v1 FROM restaurant_settings WHERE id = 1`;
       const isGalleryInit = Boolean(settingsInitRows[0]?.gallery_initialized);
       const isDailyCleanupDone = Boolean(settingsInitRows[0]?.daily_menu_cleanup_v1);
       const isMenuSplitDone = Boolean(settingsInitRows[0]?.menu_split_v1);
@@ -555,6 +556,7 @@ export async function ensureNeonSchema() {
       const isRealImagesLotF2Done = Boolean(settingsInitRows[0]?.real_images_lot_f2_v1);
       const isPoissonBraiseV1Done = Boolean(settingsInitRows[0]?.poisson_braise_v1);
       const isDailyAlwaysReadyDone = Boolean(settingsInitRows[0]?.daily_always_ready_v1);
+      const isPhonesUpdateV1Done = Boolean(settingsInitRows[0]?.phones_update_v1);
       if (!isDailyCleanupDone) {
         await sql`
           UPDATE dishes
@@ -1011,6 +1013,18 @@ export async function ensureNeonSchema() {
         `;
         await sql`UPDATE restaurant_settings SET daily_always_ready_v1 = TRUE WHERE id = 1`;
         global._dishesCache = undefined;
+      }
+      if (!isPhonesUpdateV1Done) {
+        await sql`
+          UPDATE restaurant_settings
+          SET phone = '+226 77 00 78 49',
+              phone_2 = '+226 56 20 52 90',
+              whatsapp = '22677007849',
+              phones_update_v1 = TRUE,
+              updated_at = CURRENT_TIMESTAMP
+          WHERE id = 1
+        `;
+        global._settingsCache = undefined;
       }
       if (!isGalleryInit) {
         const galCountRows = await sql`SELECT COUNT(*)::int AS cnt FROM restaurant_gallery`;

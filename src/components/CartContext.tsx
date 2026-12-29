@@ -91,7 +91,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (d?.settings) {
         setSettings(d.settings);
         try {
-          sessionStorage.setItem('gratitude_settings_cache_v1', JSON.stringify(d.settings));
+          sessionStorage.setItem('gratitude_settings_cache_v2', JSON.stringify(d.settings));
         } catch {}
       }
     } catch {}
@@ -132,7 +132,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           setLoadingDishes(false);
         }
       }
-      const cachedSettings = sessionStorage.getItem('gratitude_settings_cache_v1');
+      sessionStorage.removeItem('gratitude_settings_cache_v1');
+      const cachedSettings = sessionStorage.getItem('gratitude_settings_cache_v2');
       if (cachedSettings) {
         const parsedSettings = JSON.parse(cachedSettings);
         if (parsedSettings && typeof parsedSettings === 'object') {

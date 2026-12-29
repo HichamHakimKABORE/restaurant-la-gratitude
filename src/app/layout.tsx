@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: '%s | Restaurant La Gratitude'
   },
   description:
-    'Restaurant La Gratitude à Zagtouli (route de Bobo, Ouagadougou, Burkina Faso). Découvrez notre Menu du Jour (Riz, Soupes, Tô, Grillades), nos Pizzas au four, Poulets flambés et rabilés. Commandez au +226 02 80 99 06.',
+    'Restaurant La Gratitude à Zagtouli (route de Bobo, Ouagadougou, Burkina Faso). Découvrez notre Menu du Jour (Riz, Soupes, Tô, Grillades), nos Pizzas au four, Poulets flambés et rabilés. Commandez au +226 77 00 78 49.',
   keywords: [
     'Restaurant La Gratitude',
     'La Gratitude Zagtouli',
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     siteName: 'Restaurant La Gratitude',
     title: 'Restaurant La Gratitude — Zagtouli, Ouagadougou (Route de Bobo)',
     description:
-      'Une cuisine savoureuse, un service de qualité à Zagtouli (Ouagadougou). Menu du jour, Pizzas, Poulets, Soupes et Grillades. Tél : +226 02 80 99 06.',
+      'Une cuisine savoureuse, un service de qualité à Zagtouli (Ouagadougou). Menu du jour, Pizzas, Poulets, Soupes et Grillades. Tél : +226 77 00 78 49.',
     images: [
       {
         url: '/images/logo_gratitude.jpg',
@@ -80,7 +80,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Restaurant La Gratitude — Zagtouli, Ouagadougou',
     description:
-      'Découvrez notre Menu du Jour et nos spécialités sur commande à Zagtouli (route de Bobo). Tél : +226 02 80 99 06.',
+      'Découvrez notre Menu du Jour et nos spécialités sur commande à Zagtouli (route de Bobo). Tél : +226 77 00 78 49.',
     images: ['/images/logo_gratitude.jpg']
   }
 };
@@ -93,7 +93,7 @@ const restaurantJsonLd = {
   description:
     'Une cuisine savoureuse, un service de qualité à Zagtouli, route de Bobo, Ouagadougou, Burkina Faso.',
   image: `${SITE_URL}/images/logo_gratitude.jpg`,
-  telephone: '+22602809906',
+  telephone: '+22677007849',
   priceRange: '300 FCFA - 6000 FCFA',
   servesCuisine: ['Cuisine Burkinabè', 'Africaine', 'Grillades', 'Pizzas', 'Soupes'],
   address: {

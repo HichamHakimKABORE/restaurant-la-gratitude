@@ -1,6 +1,6 @@
 # Restaurant La Gratitude — Application Web & Base Neon PostgreSQL
 
-Bienvenue dans le code source complet du site web officiel du **Restaurant La Gratitude** (Zagtouli, route de Bobo, Ouagadougou — `+226 02 80 99 06`).
+Bienvenue dans le code source complet du site web officiel du **Restaurant La Gratitude** (Zagtouli, route de Bobo, Ouagadougou — `+226 77 00 78 49` / `+226 56 20 52 90`).
 
 ---
 

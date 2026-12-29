@@ -74,7 +74,7 @@ export default function AccueilClientPage() {
   }, [settings.open_time, settings.close_time]);
 
   const phoneList = formatPhoneList(settings.phone, settings.phone_2);
-  const whatsappNum = (settings.whatsapp || '22602809906').replace(/[^0-9]/g, '') || '22602809906';
+  const whatsappNum = (settings.whatsapp || '22677007849').replace(/[^0-9]/g, '') || '22677007849';
 
   // Menu du Jour : uniquement les plats du jour cochés aujourd'hui.
   const displayedDailyDishes = sortDailyMenuDishes(

@@ -19,7 +19,7 @@ export default function ClientShell({ children }: { children: React.ReactNode })
     setPendingPath(null);
   }, [pathname]);
   const phoneList = formatPhoneList(settings.phone, settings.phone_2);
-  const whatsappNum = (settings.whatsapp || '22602809906').replace(/[^0-9]/g, '') || '22602809906';
+  const whatsappNum = (settings.whatsapp || '22677007849').replace(/[^0-9]/g, '') || '22677007849';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f7efe4] text-[#2b1810] relative overflow-x-hidden pb-16 print:pb-0">
