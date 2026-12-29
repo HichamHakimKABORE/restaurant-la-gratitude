@@ -185,6 +185,7 @@ export const INITIAL_DISHES: Dish[] = [
   { id: 38, slug: 'chawarma', name: 'Chawarma', category: 'Fast-food', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment', 'Sans piment'], image_url: '/images/plats/chawarma.jpg', image_quadrant: 'quad-full', description: 'Chawarma savoureux garni minute avec viande marinée et crudités.', display_order: 51 },
   { id: 52, slug: 'pain-anglais', name: 'Pain Anglais', category: 'Fast-food', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment', 'Sans piment'], image_url: '/images/plats/pain-anglais.jpg', image_quadrant: 'quad-full', description: 'Pain anglais chaud généreusement garni minute.', display_order: 52 },
   { id: 56, slug: 'nems', name: 'Nems (x10)', category: 'Fast-food', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec sauce pimentée', 'Sans piment'], image_url: '/images/plats/nems.jpg', image_quadrant: 'quad-full', description: 'Assiette de 10 nems dorés et croustillants servis avec crudités et sauce.', display_order: 53 },
+  { id: 58, slug: 'pastels', name: 'Pastels (x10)', category: 'Fast-food', price: 2000, availability_mode: 'order', is_available_today: true, stock_status: 'available', options_json: ['Avec sauce pimentée', 'Sans piment'], image_url: '/images/plats/pastels.jpg', image_quadrant: 'quad-full', description: 'Assiette de 10 pastels dorés et croustillants servis avec sauce tomate pimentée maison.', display_order: 53 },
   { id: 57, slug: 'riz-soumbala-poulet', name: 'Riz au soumbala poulet', category: 'Riz & Tô', price: 6000, availability_mode: 'order', is_available_today: true, stock_status: 'available', options_json: ['Avec piment à part', 'Sans piment'], image_url: '/images/plats/soumbala-poulet.jpg', image_quadrant: 'quad-full', description: 'Riz parfumé au soumbala traditionnel servi avec poulet doré et sauce pimentée.', display_order: 54 }
 ];
 
@@ -407,7 +408,7 @@ export function invalidateMenuHistoryCache() {
   global._menuHistoryCache = undefined;
 }
 
-const CURRENT_SCHEMA_VERSION = 19;
+const CURRENT_SCHEMA_VERSION = 20;
 
 export async function ensureNeonSchema() {
   const sql = getNeonClient();
@@ -563,6 +564,7 @@ export async function ensureNeonSchema() {
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS daily_always_ready_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS phones_update_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS new_dishes_v1 BOOLEAN DEFAULT FALSE`;
+      await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS pastels_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS open_time VARCHAR(5) DEFAULT '07:00'`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS close_time VARCHAR(5) DEFAULT '23:00'`;
 
@@ -590,7 +592,7 @@ export async function ensureNeonSchema() {
       await sql`CREATE INDEX IF NOT EXISTS admin_audit_logs_action_idx ON admin_audit_logs(action, created_at DESC)`;
 
       // Initialisation unique de la galerie photos (ne réinsère jamais les photos si l'admin les supprime ensuite)
-      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1, menu_group_v1, categories_reorg_v1, real_images_lot_f1_v1, real_images_lot_f2_v1, poisson_braise_v1, daily_always_ready_v1, phones_update_v1, new_dishes_v1 FROM restaurant_settings WHERE id = 1`;
+      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1, menu_group_v1, categories_reorg_v1, real_images_lot_f1_v1, real_images_lot_f2_v1, poisson_braise_v1, daily_always_ready_v1, phones_update_v1, new_dishes_v1, pastels_v1 FROM restaurant_settings WHERE id = 1`;
       const isGalleryInit = Boolean(settingsInitRows[0]?.gallery_initialized);
       const isDailyCleanupDone = Boolean(settingsInitRows[0]?.daily_menu_cleanup_v1);
       const isMenuSplitDone = Boolean(settingsInitRows[0]?.menu_split_v1);
@@ -609,6 +611,7 @@ export async function ensureNeonSchema() {
       const isDailyAlwaysReadyDone = Boolean(settingsInitRows[0]?.daily_always_ready_v1);
       const isPhonesUpdateV1Done = Boolean(settingsInitRows[0]?.phones_update_v1);
       const isNewDishesV1Done = Boolean(settingsInitRows[0]?.new_dishes_v1);
+      const isPastelsV1Done = Boolean(settingsInitRows[0]?.pastels_v1);
       if (!isDailyCleanupDone) {
         await sql`
           UPDATE dishes
@@ -1105,6 +1108,28 @@ export async function ensureNeonSchema() {
           WHERE slug = 'poisson-braise'
         `;
         await sql`UPDATE restaurant_settings SET new_dishes_v1 = TRUE WHERE id = 1`;
+        global._dishesCache = undefined;
+      }
+      if (!isPastelsV1Done) {
+        const pastelsDish = INITIAL_DISHES.find(d => d.slug === 'pastels');
+        if (pastelsDish) {
+          await sql`
+            INSERT INTO dishes (slug, name, category, price, availability_mode, daily_section, is_available_today, stock_status, options_json, image_url, image_quadrant, description, display_order)
+            VALUES (${pastelsDish.slug}, ${pastelsDish.name}, ${pastelsDish.category}, ${pastelsDish.price}, ${pastelsDish.availability_mode}, ${pastelsDish.daily_section ?? null}, ${pastelsDish.is_available_today}, ${pastelsDish.stock_status}, ${JSON.stringify(pastelsDish.options_json)}::jsonb, ${pastelsDish.image_url}, ${pastelsDish.image_quadrant}, ${pastelsDish.description}, ${pastelsDish.display_order})
+            ON CONFLICT (slug) DO UPDATE
+            SET name = EXCLUDED.name,
+                category = EXCLUDED.category,
+                price = EXCLUDED.price,
+                availability_mode = EXCLUDED.availability_mode,
+                daily_section = EXCLUDED.daily_section,
+                options_json = EXCLUDED.options_json,
+                image_url = EXCLUDED.image_url,
+                image_quadrant = EXCLUDED.image_quadrant,
+                description = EXCLUDED.description,
+                display_order = EXCLUDED.display_order
+          `;
+        }
+        await sql`UPDATE restaurant_settings SET pastels_v1 = TRUE WHERE id = 1`;
         global._dishesCache = undefined;
       }
       if (!isGalleryInit) {
