@@ -5,7 +5,7 @@ import QRCode from 'qrcode';
 import AdminShell from '@/components/AdminShell';
 import { useCart } from '@/components/CartContext';
 import { PrinterIcon, QrCodeIcon, MapPinIcon, PhoneIcon } from '@/components/Icons';
-import { joinPhoneNumbers } from '@/lib/phone';
+import { getLocationById, type LocationKey } from '@/data/locations';
 
 const QUICK_TABLE_LABELS = [
   'Menu Général',
@@ -20,10 +20,12 @@ const QUICK_TABLE_LABELS = [
 ];
 
 export default function AdminQrCodePage() {
-  const { settings } = useCart();
+  const { settings, locations } = useCart();
+  const [selectedSite, setSelectedSite] = useState<LocationKey>('zagtouli');
   const [siteUrl, setSiteUrl] = useState('https://restaurant-la-gratitude.vercel.app/menu-du-jour');
   const [tableNumber, setTableNumber] = useState('Table 1');
   const [qrDataUrl, setQrDataUrl] = useState('');
+  const activeLoc = getLocationById(locations, selectedSite);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -59,7 +61,7 @@ export default function AdminQrCodePage() {
   return (
     <AdminShell
       title="QR Code Officiel — Menu du Jour sur Table"
-      subtitle="Imprimez cette fiche et posez-la sur les tables du restaurant à Zagtouli pour que vos clients scannent le Menu du Jour."
+      subtitle="Imprimez cette fiche pour les tables de Zagtouli ou Gounghin."
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Settings (Hidden on Print) */}
@@ -67,6 +69,25 @@ export default function AdminQrCodePage() {
           <h3 className="font-extrabold text-base text-[#2b1810]">
             Personnaliser l’affiche QR Code
           </h3>
+          <div>
+            <label className="font-bold block mb-1">Restaurant :</label>
+            <div className="grid grid-cols-2 gap-2">
+              {locations.map(loc => (
+                <button
+                  key={loc.id}
+                  type="button"
+                  onClick={() => setSelectedSite(loc.id)}
+                  className={`py-2 px-3 rounded-xl border-2 text-xs font-extrabold transition ${
+                    selectedSite === loc.id
+                      ? 'bg-[#881313] text-white border-[#881313]'
+                      : 'bg-white text-stone-700 border-stone-300'
+                  }`}
+                >
+                  {loc.name}
+                </button>
+              ))}
+            </div>
+          </div>
           <div>
             <label className="font-bold block mb-1">
               Lien du Menu du Jour encodé dans le QR Code :
@@ -172,11 +193,11 @@ export default function AdminQrCodePage() {
             <div className="pt-3 border-t border-[#dec6a7] text-xs font-bold text-[#2b1810] flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1 truncate">
                 <MapPinIcon className="w-3.5 h-3.5 text-[#881313] shrink-0" />
-                <span>Zagtouli, route de Bobo</span>
+                <span>{activeLoc.shortAddress}</span>
               </span>
               <span className="inline-flex items-center gap-1 shrink-0">
                 <PhoneIcon className="w-3.5 h-3.5 text-[#881313] shrink-0" />
-                <span>{joinPhoneNumbers(settings.phone, settings.phone_2)}</span>
+                <span>{activeLoc.phone}</span>
               </span>
             </div>
           </div>

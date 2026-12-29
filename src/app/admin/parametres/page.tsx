@@ -233,7 +233,7 @@ export default function AdminParametresPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-bold text-stone-600 block mb-1">
-                    Numéro 1 (Principal &amp; WhatsApp)
+                    Zagtouli (Appel &amp; WhatsApp)
                   </label>
                   <input
                     type="text"
@@ -247,26 +247,26 @@ export default function AdminParametresPage() {
                 </div>
                 <div>
                   <label className="text-xs font-bold text-stone-600 block mb-1">
-                    Numéro 2 (Secondaire, optionnel)
+                    Gounghin (Appel &amp; WhatsApp)
                   </label>
                   <input
                     type="text"
                     value={restPhone2}
                     onChange={e => setRestPhone2(e.target.value)}
-                    placeholder="+226 XX XX XX XX"
+                    placeholder="+226 56 20 52 90"
                     maxLength={55}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-stone-50 font-bold"
                   />
                 </div>
               </div>
               <p className="text-xs text-stone-500 mt-1.5">
-                Les deux numéros renseignés seront affichés sur le site, les reçus et les menus. Le numéro 1 reste le lien WhatsApp principal.
+                Chaque numéro est automatiquement associé à sa localité (appels, WhatsApp et QR Code).
               </p>
             </div>
 
             <div>
               <label className="font-bold text-stone-700 block mb-1">
-                Adresse &amp; Coordonnées GPS
+                Adresse de Zagtouli
               </label>
               <input
                 type="text"

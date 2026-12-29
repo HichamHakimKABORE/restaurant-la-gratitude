@@ -137,7 +137,7 @@ export default function RestaurantGallerySlider() {
               Ambiance &amp; Cadre de Notre Restaurant
             </h3>
             <span className="text-[10px] sm:text-[11px] text-[#6b4c3b]">
-              Zagtouli, Route de Bobo — Ouagadougou
+              Zagtouli &amp; Gounghin — Ouagadougou
             </span>
           </div>
         </div>

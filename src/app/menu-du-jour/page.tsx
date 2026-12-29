@@ -7,12 +7,10 @@ import { useCart, formatCFA } from '@/components/CartContext';
 import { PhoneIcon, ChefHatIcon, BoltIcon } from '@/components/Icons';
 import { sortDailyMenuDishes, getDailyMenuGroupLabel, type Dish } from '@/lib/db';
 import { safeCssImageUrl } from '@/lib/validation';
-import { formatPhoneList, toTelHref } from '@/lib/phone';
+import { toTelHref } from '@/lib/phone';
 
 export default function MenuDuJourPage() {
-  const { dishes, loadingDishes, settings, openDishSelector } = useCart();
-
-  const phoneList = formatPhoneList(settings.phone, settings.phone_2);
+  const { dishes, loadingDishes, locations, openDishSelector } = useCart();
 
   const dailyPrepared = useMemo(
     () =>
@@ -51,14 +49,14 @@ export default function MenuDuJourPage() {
           </div>
 
           <div className="flex flex-wrap gap-1.5 sm:gap-2">
-            {phoneList.map(num => (
+            {locations.map(loc => (
               <a
-                key={num}
-                href={toTelHref(num)}
+                key={loc.id}
+                href={toTelHref(loc.phone)}
                 className="px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-xl bg-[#eab308] sm:hover:brightness-110 active:scale-95 text-[#2b1810] font-extrabold text-[11px] sm:text-sm shadow inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap transition"
               >
                 <PhoneIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                <span>Commander au {num}</span>
+                <span>{loc.name} : {loc.phone.replace('+226 ', '')}</span>
               </a>
             ))}
           </div>
@@ -85,14 +83,14 @@ export default function MenuDuJourPage() {
                 >
                   Voir la Carte &amp; Plats sur Commande →
                 </Link>
-                {phoneList.map(num => (
+                {locations.map(loc => (
                   <a
-                    key={num}
-                    href={toTelHref(num)}
+                    key={loc.id}
+                    href={toTelHref(loc.phone)}
                     className="px-4 py-2.5 rounded-xl bg-[#881313] text-white font-extrabold text-xs inline-flex items-center gap-2 shadow whitespace-nowrap"
                   >
                     <PhoneIcon className="w-4 h-4 shrink-0" />
-                    <span>Appeler le {num}</span>
+                    <span>{loc.name} : {loc.phone.replace('+226 ', '')}</span>
                   </a>
                 ))}
               </div>

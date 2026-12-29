@@ -46,6 +46,66 @@ export default function AdminPlatsPage() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [uploadingDishId, setUploadingDishId] = useState<number | null>(null);
   const [togglingModeId, setTogglingModeId] = useState<number | null>(null);
+  const [togglingStatusId, setTogglingStatusId] = useState<number | null>(null);
+
+  const handleCycleDailyStatus = async (dish: Dish) => {
+    if (togglingStatusId !== null || dish.availability_mode !== 'daily') return;
+    const nextStatus: Dish['stock_status'] =
+      !dish.is_available_today || dish.stock_status === 'soldout'
+        ? 'available'
+        : dish.stock_status === 'available'
+        ? 'low'
+        : 'soldout';
+    const nextAvail = nextStatus !== 'soldout';
+    const prevDishes = dishes;
+
+    setTogglingStatusId(dish.id);
+    setDishes(prev =>
+      prev.map(d =>
+        d.id === dish.id
+          ? { ...d, stock_status: nextStatus, is_available_today: nextAvail }
+          : d
+      )
+    );
+    try {
+      const res = await fetch('/api/dishes', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: dish.id,
+          stock_status: nextStatus,
+          is_available_today: nextAvail
+        })
+      });
+      if (res.status === 401) {
+        setDishes(prevDishes);
+        showToast('Session expirée. Veuillez vous reconnecter.');
+        router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setDishes(prevDishes);
+        showToast(data.error || 'Changement de statut impossible.');
+        return;
+      }
+      if (data.dishes) setDishes(data.dishes);
+      showToast(
+        `${dish.name} : ${
+          nextStatus === 'available'
+            ? 'Prêt (affiché)'
+            : nextStatus === 'low'
+            ? 'Presque fini'
+            : 'Masqué temporairement'
+        }`
+      );
+    } catch {
+      setDishes(prevDishes);
+      showToast('Erreur réseau lors de la mise à jour.');
+    } finally {
+      setTogglingStatusId(null);
+    }
+  };
 
   const handleToggleAvailabilityMode = async (dish: Dish) => {
     if (togglingModeId !== null) return;
@@ -328,7 +388,9 @@ export default function AdminPlatsPage() {
   };
 
   const filtered = dishes.filter(d => {
-    if (search.trim() && !matchesDishSearch(d, search)) return false;
+    if (search.trim() !== '') {
+      return matchesDishSearch(d, search);
+    }
     if (filter === 'Tous') return true;
     if (filter === 'Menu du Jour') return d.availability_mode === 'daily';
     if (filter === 'Sur Commande') return d.availability_mode !== 'daily';
@@ -510,9 +572,9 @@ export default function AdminPlatsPage() {
                 }}
                 className="w-full px-3 py-2 rounded-xl border border-stone-300 font-bold bg-white"
               >
-                <option value="daily">Liste du Menu du Jour (À cocher chaque matin)</option>
+                <option value="daily">Menu du Jour (disponible par défaut)</option>
                 <option value="order">Uniquement sur commande (Hors Menu du Jour)</option>
-                <option value="always">Sur commande / Carte permanente (Hors Menu du Jour)</option>
+                <option value="always">Carte permanente (Hors Menu du Jour)</option>
               </select>
             </div>
             <div className="sm:col-span-4">
@@ -566,8 +628,8 @@ export default function AdminPlatsPage() {
 
   return (
     <AdminShell
-      title="Plats & Plats sur Commande"
-      subtitle="Affichage compact sans défilement gauche/droite : tout est lisible d’un seul coup d’œil"
+      title="Plats & Menu du Jour"
+      subtitle="Gérez vos plats, prix, photos et statuts rapides (Prêt / Presque fini / Masqué) pour Zagtouli et Gounghin"
     >
       {/* Barre de filtres et bouton d'ajout compacts */}
       <div className="space-y-2.5">
@@ -683,6 +745,27 @@ export default function AdminPlatsPage() {
                     >
                       {isDaily ? 'Menu du Jour ⇄' : 'Sur commande ⇄'}
                     </button>
+                    {isDaily && (
+                      <button
+                        type="button"
+                        disabled={togglingStatusId === dish.id}
+                        onClick={() => handleCycleDailyStatus(dish)}
+                        className={`touch-manipulation px-1.5 py-0.5 rounded text-[10px] font-extrabold whitespace-nowrap active:scale-95 disabled:opacity-50 transition ${
+                          !dish.is_available_today
+                            ? 'bg-rose-100 text-rose-800 border border-rose-300'
+                            : dish.stock_status === 'low'
+                            ? 'bg-amber-400 text-[#2b1810]'
+                            : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                        }`}
+                        title="Cliquer pour changer le statut : Prêt → Presque fini → Masqué"
+                      >
+                        {!dish.is_available_today
+                          ? 'Masqué'
+                          : dish.stock_status === 'low'
+                          ? 'Presque fini'
+                          : 'Prêt'}
+                      </button>
+                    )}
                     <span className="text-[11px] text-stone-500 font-semibold">
                       • {dish.category}
                     </span>

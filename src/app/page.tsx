@@ -7,7 +7,7 @@ import { useCart, formatCFA } from '@/components/CartContext';
 import { CheckIcon, BoltIcon, MapPinIcon, PhoneIcon, CompassIcon, WhatsAppIcon, ChefHatIcon, CloseIcon } from '@/components/Icons';
 import { sortDailyMenuDishes, matchesDishSearch } from '@/lib/db';
 import { safeCssImageUrl } from '@/lib/validation';
-import { formatPhoneList, toTelHref } from '@/lib/phone';
+import { toTelHref } from '@/lib/phone';
 import { formatHourFr, isRestaurantOpenNow } from '@/lib/opening-hours';
 
 const CATEGORY_TABS = [
@@ -31,7 +31,7 @@ export default function AccueilClientPage() {
   const [homeFiltersReady, setHomeFiltersReady] = useState<boolean>(false);
   const [currentSlideIdx, setCurrentSlideIdx] = useState<number>(0);
   const [isOpenNow, setIsOpenNow] = useState<boolean>(true);
-  const { dishes, loadingDishes, settings, openDishSelector } = useCart();
+  const { dishes, loadingDishes, settings, locations, openDishSelector } = useCart();
 
   useEffect(() => {
     try {
@@ -73,9 +73,6 @@ export default function AccueilClientPage() {
     return () => clearInterval(timer);
   }, [settings.open_time, settings.close_time]);
 
-  const phoneList = formatPhoneList(settings.phone, settings.phone_2);
-  const whatsappNum = (settings.whatsapp || '22677007849').replace(/[^0-9]/g, '') || '22677007849';
-
   // Menu du Jour : uniquement les plats du jour cochés aujourd'hui.
   const displayedDailyDishes = sortDailyMenuDishes(
     dishes.filter(d => d.availability_mode === 'daily' && d.is_available_today)
@@ -107,19 +104,14 @@ export default function AccueilClientPage() {
 
   const currentDish = rotatingDishes.length > 0 ? rotatingDishes[currentSlideIdx % rotatingDishes.length] : null;
 
-  // Plats affichés dans la section "Notre Carte" :
-  // affiche tous les produits du catalogue par catégorie sans dépendre du Menu du Jour
-  // (le Menu du Jour reste affiché dans l'encart dédié à droite).
-  const visibleGridDishes = (() => {
-    const list =
-      selectedCategory === 'Tous'
-        ? dishes
-        : dishes.filter(d => d.category === selectedCategory);
-    if (homeSearch.trim() !== '') {
-      return list.filter(d => matchesDishSearch(d, homeSearch));
-    }
-    return list;
-  })();
+  // Dès que le client tape une recherche, on cherche dans TOUTE la carte
+  // (sans rester bloqué dans la catégorie active).
+  const isHomeSearching = homeSearch.trim() !== '';
+  const visibleGridDishes = isHomeSearching
+    ? dishes.filter(d => matchesDishSearch(d, homeSearch))
+    : selectedCategory === 'Tous'
+    ? dishes
+    : dishes.filter(d => d.category === selectedCategory);
 
   return (
     <ClientShell>
@@ -155,7 +147,7 @@ export default function AccueilClientPage() {
             {settings.slogan || 'Une cuisine savoureuse, un service de qualité !'}
           </p>
           <p className="hidden md:block text-[11px] text-amber-100/80 max-w-lg leading-relaxed">
-            Découvrez notre Carte &amp; Plats sur Commande ainsi que notre Menu du Jour à Zagtouli (route de Bobo).
+            Retrouvez notre Carte &amp; notre Menu du Jour dans nos 2 restaurants à Ouagadougou : Zagtouli (route de Bobo) et Gounghin.
           </p>
           <div className="pt-0.5 flex flex-wrap gap-1.5">
             <Link
@@ -170,14 +162,14 @@ export default function AccueilClientPage() {
             >
               <span>Menu du Jour ({displayedDailyDishes.length})</span>
             </Link>
-            {phoneList.map(num => (
+            {locations.map(loc => (
               <a
-                key={num}
-                href={toTelHref(num)}
+                key={loc.id}
+                href={toTelHref(loc.phone)}
                 className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white font-extrabold text-[9px] sm:text-xs shadow inline-flex items-center gap-1 whitespace-nowrap"
               >
                 <PhoneIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
-                <span>Appeler : {num.replace('+226 ', '')}</span>
+                <span>{loc.name} : {loc.phone.replace('+226 ', '')}</span>
               </a>
             ))}
           </div>
@@ -345,6 +337,12 @@ export default function AccueilClientPage() {
           </div>
 
           {/* Grille 2 plats par ligne, sans aucun badge Disponible / Non disponible */}
+          {isHomeSearching && (
+            <p className="text-[11px] font-bold text-[#881313] bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1 inline-block">
+              Recherche dans toute la carte : {visibleGridDishes.length}{' '}
+              {visibleGridDishes.length > 1 ? 'résultats' : 'résultat'}
+            </p>
+          )}
           {!homeFiltersReady ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-2.5" aria-busy="true">
               {Array.from({ length: 8 }).map((_, idx) => (
@@ -450,14 +448,14 @@ export default function AccueilClientPage() {
                   Les plats du jour s’afficheront ici dès qu’ils seront prêts. Vous pouvez appeler le restaurant ou choisir parmi nos Plats sur Commande :
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-1.5">
-                  {phoneList.map(num => (
+                  {locations.map(loc => (
                     <a
-                      key={num}
-                      href={toTelHref(num)}
+                      key={loc.id}
+                      href={toTelHref(loc.phone)}
                       className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#881313] text-white font-extrabold text-xs whitespace-nowrap shadow"
                     >
                       <PhoneIcon className="w-3.5 h-3.5 shrink-0" />
-                      <span>{num}</span>
+                      <span>{loc.name} : {loc.phone.replace('+226 ', '')}</span>
                     </a>
                   ))}
                 </div>
@@ -511,82 +509,71 @@ export default function AccueilClientPage() {
           </div>
         </aside>
 
-        {/* 3. TROISIÈME PARTIE (3 cols) : COMMANDER PAR TÉLÉPHONE + COORDONNÉES + HORAIRES */}
+        {/* 3. TROISIÈME PARTIE (3 cols) : NOS 2 RESTAURANTS (ZAGTOULI & GOUNGHIN) + HORAIRES */}
         <aside className="order-3 lg:order-3 lg:col-span-3 space-y-4">
           <div className="bg-gradient-to-b from-[#881313] to-[#680e0e] text-white rounded-2xl p-4 shadow-lg space-y-3 border-2 border-[#eab308]/50">
-            <div className="flex items-center justify-between border-b border-white/15 pb-2.5">
+            <div className="flex items-center justify-between border-b border-white/15 pb-2">
               <div className="flex items-center gap-2 font-extrabold text-sm">
-                <PhoneIcon className="w-5 h-5 text-[#facc15] shrink-0" />
-                <span>Commander par appel</span>
+                <MapPinIcon className="w-5 h-5 text-[#facc15] shrink-0" />
+                <span>Nos 2 Restaurants</span>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-[#eab308] text-[#2b1810] font-extrabold text-[11px] whitespace-nowrap">
-                Direct Cuisine
+              <span className="px-2 py-0.5 rounded-full bg-[#eab308] text-[#2b1810] font-extrabold text-[10px] whitespace-nowrap">
+                Ouagadougou
               </span>
             </div>
 
-            <p className="text-xs text-amber-100 leading-relaxed">
-              Pour passer commande (Plats sur Commande ou Menu du Jour), appelez directement le restaurant :
-            </p>
-
-            {phoneList.map(num => (
-              <a
-                key={num}
-                href={toTelHref(num)}
-                className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#facc15] to-[#eab308] hover:brightness-110 text-[#2b1810] font-extrabold text-xs sm:text-sm text-center shadow-md flex items-center justify-center gap-2 whitespace-nowrap transition"
+            {locations.map(loc => (
+              <div
+                key={loc.id}
+                className="bg-white/10 border border-white/15 rounded-xl p-3 space-y-2"
               >
-                <PhoneIcon className="w-4 h-4 shrink-0" />
-                <span>{num}</span>
-              </a>
-            ))}
-
-            <a
-              href={`https://wa.me/${whatsappNum}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe57] text-white font-bold text-xs shadow flex items-center justify-center gap-2 whitespace-nowrap transition"
-            >
-              <WhatsAppIcon className="w-4 h-4 shrink-0" />
-              <span>Écrire sur WhatsApp</span>
-            </a>
-          </div>
-
-          <div className="bg-[#fdf5e8] rounded-2xl border-2 border-[#dec6a7] p-4 space-y-3 shadow-sm">
-            <h4 className="font-extrabold text-sm text-[#2b1810] flex items-center gap-2 border-b border-[#e6d5c3] pb-2">
-              <span>Nos coordonnées</span>
-            </h4>
-            <div className="text-xs sm:text-sm space-y-1.5 text-stone-700">
-              <p className="font-semibold flex items-center gap-1.5">
-                <MapPinIcon className="w-4 h-4 text-[#881313] shrink-0" />
-                <span>{settings.address || 'Zagtouli, route de Bobo'}</span>
-              </p>
-              <p className="text-xs font-mono text-stone-500 pl-5">12°19&apos;57.62&quot;N 1°37&apos;52.36&quot;O</p>
-              <div className="font-extrabold text-[#2b1810] flex items-start gap-1.5">
-                <PhoneIcon className="w-4 h-4 text-[#881313] shrink-0 mt-0.5" />
-                <div className="flex flex-wrap gap-x-2 gap-y-0.5">
-                  {phoneList.map((num, idx) => (
-                    <React.Fragment key={num}>
-                      {idx > 0 && <span className="text-stone-400 font-bold">/</span>}
-                      <a href={toTelHref(num)} className="hover:text-[#881313] whitespace-nowrap">
-                        {num}
-                      </a>
-                    </React.Fragment>
-                  ))}
+                <div>
+                  <p className="font-extrabold text-sm text-[#facc15]">{loc.label}</p>
+                  <p className="text-[11px] text-amber-100 leading-snug">
+                    {loc.shortAddress}
+                  </p>
+                  {loc.dms ? (
+                    <p className="text-[10px] font-mono text-amber-200/80 mt-0.5">{loc.dms}</p>
+                  ) : (
+                    <p className="text-[10px] text-amber-200/80 italic mt-0.5">
+                      Position exacte sur demande WhatsApp
+                    </p>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <a
+                    href={toTelHref(loc.phone)}
+                    className="py-2 px-2 rounded-lg bg-[#eab308] hover:bg-[#facc15] text-[#2b1810] font-extrabold text-[11px] text-center shadow flex items-center justify-center gap-1 whitespace-nowrap transition"
+                  >
+                    <PhoneIcon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{loc.phone.replace('+226 ', '')}</span>
+                  </a>
+                  <a
+                    href={`https://wa.me/${loc.whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="py-2 px-2 rounded-lg bg-[#25D366] hover:bg-[#1ebe57] text-white font-extrabold text-[11px] text-center shadow flex items-center justify-center gap-1 whitespace-nowrap transition"
+                  >
+                    <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+                    <span>WhatsApp</span>
+                  </a>
                 </div>
               </div>
-            </div>
+            ))}
+
             <Link
               href="/contact"
-              className="w-full py-2 px-3 rounded-xl bg-[#eab308] hover:bg-[#facc15] text-[#2b1810] font-extrabold text-xs shadow flex items-center justify-center gap-2 transition whitespace-nowrap"
+              className="w-full py-2 px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-xs border border-white/20 flex items-center justify-center gap-2 transition whitespace-nowrap"
             >
-              <CompassIcon className="w-4 h-4 shrink-0" />
-              <span>Suivre l’itinéraire GPS en direct</span>
+              <CompassIcon className="w-4 h-4 shrink-0 text-[#facc15]" />
+              <span>Voir les adresses &amp; la carte</span>
             </Link>
           </div>
 
           <div className="bg-[#fdf5e8] rounded-2xl border-2 border-[#dec6a7] p-3 sm:p-4 space-y-1.5 sm:space-y-2 shadow-sm">
             <div className="flex items-center justify-between border-b border-[#e6d5c3] pb-1.5 sm:pb-2">
               <h4 className="font-extrabold text-xs sm:text-sm text-[#2b1810]">
-                Horaires
+                Horaires (2 sites)
               </h4>
               <span
                 className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
@@ -607,32 +594,37 @@ export default function AccueilClientPage() {
 
       {/* BOTTOM CTA ROW */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2.5 pt-0.5">
-        <a
-          href={`https://wa.me/${whatsappNum}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="bg-[#f3e5d0] sm:hover:bg-[#ebd5b3] active:scale-95 border border-[#d6be9c] rounded-xl p-1.5 sm:p-2.5 flex flex-col items-center justify-center text-center gap-1 shadow-sm transition"
-        >
+        <div className="bg-[#f3e5d0] border border-[#d6be9c] rounded-xl p-1.5 sm:p-2.5 flex flex-col items-center justify-center text-center gap-1 shadow-sm">
           <span className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow shrink-0">
             <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </span>
-          <span className="font-extrabold text-[10px] sm:text-xs text-[#2b1810] leading-tight">
-            Contacter sur WhatsApp
-          </span>
-        </a>
+          <div className="flex flex-col gap-0.5">
+            {locations.map(loc => (
+              <a
+                key={loc.id}
+                href={`https://wa.me/${loc.whatsapp}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-extrabold text-[10px] sm:text-xs text-[#2b1810] hover:text-[#16a34a] underline-offset-2 hover:underline leading-tight transition"
+              >
+                WhatsApp {loc.name}
+              </a>
+            ))}
+          </div>
+        </div>
 
         <div className="bg-gradient-to-b from-[#8b261d] to-[#681811] text-white rounded-xl p-1.5 sm:p-2.5 flex flex-col items-center text-center justify-center gap-1 shadow-sm">
           <span className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-white/15 text-[#facc15] flex items-center justify-center shrink-0">
             <PhoneIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </span>
           <div className="flex flex-col gap-0.5">
-            {phoneList.map(num => (
+            {locations.map(loc => (
               <a
-                key={num}
-                href={toTelHref(num)}
+                key={loc.id}
+                href={toTelHref(loc.phone)}
                 className="font-extrabold text-[10px] sm:text-xs sm:hover:text-[#facc15] underline-offset-2 hover:underline leading-tight transition"
               >
-                Appeler le {num}
+                {loc.name} : {loc.phone.replace('+226 ', '')}
               </a>
             ))}
           </div>

@@ -26,7 +26,7 @@ export default function AdminLoginPage() {
         localStorage.removeItem('admin_logged_out');
         const params = new URLSearchParams(window.location.search);
         const next = params.get('next');
-        let safeNext = '/admin/menu-du-jour';
+        let safeNext = '/admin/plats';
         if (next && !next.startsWith('//') && !next.includes('\\') && !/[\r\n]/.test(next)) {
           try {
             const resolved = new URL(next, 'http://localhost');

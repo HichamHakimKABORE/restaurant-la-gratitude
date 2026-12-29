@@ -16,12 +16,22 @@ const nextConfig = {
       },
       {
         source: '/admin/commandes',
-        destination: '/admin/menu-du-jour',
+        destination: '/admin/plats',
         permanent: true
       },
       {
         source: '/admin/statistiques',
-        destination: '/admin/menu-du-jour',
+        destination: '/admin/plats',
+        permanent: true
+      },
+      {
+        source: '/admin/menu-du-jour',
+        destination: '/admin/plats',
+        permanent: true
+      },
+      {
+        source: '/admin/rapport-menus',
+        destination: '/admin/plats',
         permanent: true
       }
     ];
@@ -45,7 +55,7 @@ const nextConfig = {
           },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(self)'
+            value: 'camera=(), microphone=(), geolocation=()'
           }
         ]
       }

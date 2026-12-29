@@ -109,14 +109,8 @@ export default function AdminShell({
 
   const navLinks = [
     {
-      href: '/admin/menu-du-jour',
-      label: 'Menu du jour (Riz, Soupes...)',
-      shortLabel: 'Menu Jour',
-      icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'
-    },
-    {
       href: '/admin/plats',
-      label: 'Plats & Sur Commande',
+      label: 'Plats & Menu du Jour',
       shortLabel: 'Plats',
       icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'
     },
@@ -127,14 +121,8 @@ export default function AdminShell({
       icon: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'
     },
     {
-      href: '/admin/rapport-menus',
-      label: 'Rapports & PDF Menus',
-      shortLabel: 'Rapports PDF',
-      icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
-    },
-    {
       href: '/admin/parametres',
-      label: 'Paramètres',
+      label: 'Paramètres & QR Code',
       shortLabel: 'Paramètres',
       icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z'
     }
@@ -205,7 +193,7 @@ export default function AdminShell({
                 Espace Administrateur — La Gratitude
               </h1>
               <p className="hidden sm:block text-[11px] text-amber-100/90 truncate">
-                Gestion du Menu du Jour, des Plats sur Commande et des Rapports PDF
+                Gestion personnelle — Plats, Galerie &amp; Paramètres (Zagtouli &amp; Gounghin)
               </p>
             </div>
           </div>
@@ -390,7 +378,7 @@ export default function AdminShell({
         aria-label="Navigation rapide administrateur sur mobile"
         className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-gradient-to-r from-[#590b0b] via-[#7a1212] to-[#4c0909] text-white border-t-2 border-[#eab308] shadow-[0_-6px_20px_rgba(0,0,0,0.3)] print:hidden"
       >
-        <div className="grid grid-cols-5 gap-0.5 px-1 py-1.5 max-w-md mx-auto">
+        <div className="grid grid-cols-3 gap-1 px-2 py-1.5 max-w-md mx-auto">
           {navLinks.map(item => {
             const isActive = activePath === item.href;
             return (

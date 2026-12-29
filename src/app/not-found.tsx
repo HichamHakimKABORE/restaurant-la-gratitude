@@ -5,11 +5,10 @@ import Link from 'next/link';
 import ClientShell from '@/components/ClientShell';
 import { useCart } from '@/components/CartContext';
 import { PhoneIcon, CompassIcon } from '@/components/Icons';
+import { toTelHref } from '@/lib/phone';
 
 export default function NotFoundPage() {
-  const { settings } = useCart();
-  const phoneDisplay = settings.phone || '+226 77 00 78 49';
-  const phoneTel = `tel:${phoneDisplay.replace(/\s+/g, '')}`;
+  const { locations } = useCart();
 
   return (
     <ClientShell>
@@ -49,17 +48,20 @@ export default function NotFoundPage() {
             className="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs inline-flex items-center gap-1 transition"
           >
             <CompassIcon className="w-3.5 h-3.5" />
-            <span>Contact &amp; GPS</span>
+            <span>Contact</span>
           </Link>
         </div>
-        <div className="pt-3 border-t border-stone-200">
-          <a
-            href={phoneTel}
-            className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#881313] hover:underline"
-          >
-            <PhoneIcon className="w-3.5 h-3.5" />
-            <span>Appeler le {phoneDisplay}</span>
-          </a>
+        <div className="pt-3 border-t border-stone-200 flex flex-wrap items-center justify-center gap-3">
+          {locations.map(loc => (
+            <a
+              key={loc.id}
+              href={toTelHref(loc.phone)}
+              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#881313] hover:underline"
+            >
+              <PhoneIcon className="w-3.5 h-3.5" />
+              <span>{loc.name} : {loc.phone}</span>
+            </a>
+          ))}
         </div>
       </div>
     </ClientShell>

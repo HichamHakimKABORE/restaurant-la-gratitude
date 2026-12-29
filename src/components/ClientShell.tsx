@@ -6,20 +6,18 @@ import { usePathname } from 'next/navigation';
 import { ChefHatIcon, StarIcon, ThumbUpIcon, HeartIcon, WhatsAppIcon, MapPinIcon, PhoneIcon, CompassIcon, CloseIcon } from './Icons';
 import RestaurantGallerySlider from './RestaurantGallerySlider';
 import { useCart } from './CartContext';
-import { formatPhoneList, toTelHref } from '@/lib/phone';
+import { toTelHref } from '@/lib/phone';
 
 export default function ClientShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { settings } = useCart();
-  const [callMenuOpen, setCallMenuOpen] = useState(false);
+  const { settings, locations } = useCart();
+  const [contactMenuMode, setContactMenuMode] = useState<'call' | 'whatsapp' | null>(null);
   const [pendingPath, setPendingPath] = useState<string | null>(null);
   const activePath = pendingPath && pendingPath !== pathname ? pendingPath : pathname;
 
   useEffect(() => {
     setPendingPath(null);
   }, [pathname]);
-  const phoneList = formatPhoneList(settings.phone, settings.phone_2);
-  const whatsappNum = (settings.whatsapp || '22677007849').replace(/[^0-9]/g, '') || '22677007849';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f7efe4] text-[#2b1810] relative overflow-x-hidden pb-16 print:pb-0">
@@ -70,7 +68,7 @@ export default function ClientShell({ children }: { children: React.ReactNode })
             </p>
           </div>
 
-          {/* Droite : Zagtouli, Téléphone, Monument */}
+          {/* Droite : Zagtouli & Gounghin, Téléphones, Monument */}
           <div className="flex items-center justify-end gap-1.5 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
             <div className="text-[10px] sm:text-xs border-l border-[#801313]/25 sm:border-l-2 pl-1.5 sm:pl-3 space-y-0.5 min-w-0">
               <div className="hidden sm:flex items-center gap-1 leading-tight">
@@ -78,33 +76,33 @@ export default function ClientShell({ children }: { children: React.ReactNode })
                   <MapPinIcon className="w-2.5 h-2.5" />
                 </span>
                 <span className="font-bold text-[#2b1810]">
-                  Zagtouli, route de Bobo
+                  Zagtouli &amp; Gounghin — Ouagadougou
                 </span>
               </div>
               <div className="flex items-center gap-1 sm:gap-1.5 font-extrabold text-[#2b1810]">
                 <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-1.5 leading-tight">
-                  {phoneList.map((num, idx) => (
-                    <React.Fragment key={num}>
-                      {idx > 0 && <span className="hidden sm:inline text-stone-400 text-[10px]">/</span>}
+                  {locations.map((loc, idx) => (
+                    <React.Fragment key={loc.id}>
+                      {idx > 0 && <span className="hidden sm:inline text-stone-400 text-[10px]">|</span>}
                       <a
-                        href={toTelHref(num)}
+                        href={toTelHref(loc.phone)}
                         className="hover:text-[#991b1b] text-[10px] sm:text-xs whitespace-nowrap"
                       >
-                        {num}
+                        <span className="text-[#881313]">{loc.name} :</span>{' '}
+                        {loc.phone.replace('+226 ', '')}
                       </a>
                     </React.Fragment>
                   ))}
                 </div>
-                <a
-                  href={`https://wa.me/${whatsappNum}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Contacter sur WhatsApp"
+                <button
+                  type="button"
+                  onClick={() => setContactMenuMode('whatsapp')}
+                  aria-label="Contacter sur WhatsApp (choisir Zagtouli ou Gounghin)"
                   className="w-5 h-5 rounded-full bg-[#25D366] hover:bg-[#1ebe57] text-white flex items-center justify-center shadow transition shrink-0"
-                  title="WhatsApp"
+                  title="WhatsApp (Zagtouli / Gounghin)"
                 >
                   <WhatsAppIcon className="w-3 h-3" />
-                </a>
+                </button>
               </div>
             </div>
 
@@ -201,7 +199,7 @@ export default function ClientShell({ children }: { children: React.ReactNode })
         </div>
       </footer>
 
-      {/* 4. BARRE DE NAVIGATION FIXE EN BAS (Seule barre de navigation : Accueil, La Carte, Menu Jour, Contact & GPS, Appeler) */}
+      {/* 4. BARRE DE NAVIGATION FIXE EN BAS (Seule barre de navigation : Accueil, Menu Jour, La Carte, Contact, Appeler) */}
       <nav className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-r from-[#680e0e] via-[#881313] to-[#5a0b0b] text-white border-t-2 border-[#eab308] px-1.5 sm:px-6 py-1 sm:py-1.5 shadow-2xl print:hidden touch-manipulation">
         <div className="max-w-4xl mx-auto grid grid-cols-5 gap-1 sm:gap-2">
           <Link
@@ -255,40 +253,30 @@ export default function ClientShell({ children }: { children: React.ReactNode })
             }`}
           >
             <CompassIcon className="w-4 h-4 shrink-0" />
-            <span>Itinéraire</span>
+            <span>Contact</span>
           </Link>
 
-          {phoneList.length > 1 ? (
-            <button
-              type="button"
-              onClick={() => setCallMenuOpen(prev => !prev)}
-              aria-expanded={callMenuOpen}
-              aria-haspopup="dialog"
-              className="touch-manipulation flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-1 sm:py-1.5 rounded-lg bg-[#16a34a] sm:hover:bg-[#15803d] text-white text-[10px] sm:text-xs font-extrabold whitespace-nowrap shadow transition active:scale-95"
-            >
-              <PhoneIcon className="w-4 h-4 shrink-0" />
-              <span>Appeler</span>
-            </button>
-          ) : (
-            <a
-              href={toTelHref(phoneList[0])}
-              className="touch-manipulation flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-1 sm:py-1.5 rounded-lg bg-[#16a34a] sm:hover:bg-[#15803d] text-white text-[10px] sm:text-xs font-extrabold whitespace-nowrap shadow transition active:scale-95"
-            >
-              <PhoneIcon className="w-4 h-4 shrink-0" />
-              <span>Appeler</span>
-            </a>
-          )}
+          <button
+            type="button"
+            onClick={() => setContactMenuMode(prev => (prev === 'call' ? null : 'call'))}
+            aria-expanded={contactMenuMode === 'call'}
+            aria-haspopup="dialog"
+            className="touch-manipulation flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-1 sm:py-1.5 rounded-lg bg-[#16a34a] sm:hover:bg-[#15803d] text-white text-[10px] sm:text-xs font-extrabold whitespace-nowrap shadow transition active:scale-95"
+          >
+            <PhoneIcon className="w-4 h-4 shrink-0" />
+            <span>Appeler</span>
+          </button>
         </div>
       </nav>
 
-      {/* SÉLECTEUR DE NUMÉRO SI 2 NUMÉROS SONT CONFIGURÉS */}
-      {callMenuOpen && phoneList.length > 1 && (
+      {/* SÉLECTEUR DE RESTAURANT (ZAGTOULI / GOUNGHIN) POUR APPEL OU WHATSAPP */}
+      {contactMenuMode && (
         <div
           className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-4 pb-20 sm:pb-4 print:hidden"
-          onClick={() => setCallMenuOpen(false)}
+          onClick={() => setContactMenuMode(null)}
           role="dialog"
           aria-modal="true"
-          aria-label="Choisir un numéro à appeler"
+          aria-label={contactMenuMode === 'whatsapp' ? 'Choisir le restaurant sur WhatsApp' : 'Choisir le restaurant à appeler'}
         >
           <div
             className="w-full max-w-sm bg-[#fffaf2] border-2 border-[#d99b26] rounded-2xl shadow-2xl p-4 space-y-3"
@@ -296,12 +284,20 @@ export default function ClientShell({ children }: { children: React.ReactNode })
           >
             <div className="flex items-center justify-between border-b border-[#ead8be] pb-2">
               <div className="flex items-center gap-2 text-[#881313] font-extrabold text-sm">
-                <PhoneIcon className="w-4 h-4 shrink-0" />
-                <span>Choisir le numéro à appeler</span>
+                {contactMenuMode === 'whatsapp' ? (
+                  <WhatsAppIcon className="w-4 h-4 shrink-0 text-[#16a34a]" />
+                ) : (
+                  <PhoneIcon className="w-4 h-4 shrink-0" />
+                )}
+                <span>
+                  {contactMenuMode === 'whatsapp'
+                    ? 'Écrire sur WhatsApp — Choisir le site'
+                    : 'Appeler — Choisir le restaurant'}
+                </span>
               </div>
               <button
                 type="button"
-                onClick={() => setCallMenuOpen(false)}
+                onClick={() => setContactMenuMode(null)}
                 aria-label="Fermer"
                 className="p-1.5 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition"
               >
@@ -310,21 +306,40 @@ export default function ClientShell({ children }: { children: React.ReactNode })
             </div>
 
             <div className="space-y-2">
-              {phoneList.map((num, idx) => (
-                <a
-                  key={num}
-                  href={toTelHref(num)}
-                  onClick={() => setCallMenuOpen(false)}
-                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#16a34a] to-[#15803d] hover:brightness-110 text-white font-extrabold text-sm shadow flex items-center justify-between gap-3 transition"
+              {locations.map(loc => (
+                <div
+                  key={loc.id}
+                  className="p-2.5 rounded-xl bg-white border border-[#dec6a7] space-y-2"
                 >
-                  <span className="flex items-center gap-2">
-                    <PhoneIcon className="w-4 h-4 shrink-0" />
-                    <span>{num}</span>
-                  </span>
-                  <span className="text-[11px] bg-white/20 px-2 py-0.5 rounded-full">
-                    {idx === 0 ? 'Principal' : 'Secondaire'}
-                  </span>
-                </a>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-extrabold text-sm text-[#2b1810]">
+                      {loc.name}
+                    </span>
+                    <span className="text-[11px] text-stone-500 truncate">
+                      {loc.shortAddress}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <a
+                      href={toTelHref(loc.phone)}
+                      onClick={() => setContactMenuMode(null)}
+                      className="py-2 px-2.5 rounded-lg bg-[#881313] hover:bg-[#680e0e] text-white font-extrabold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition"
+                    >
+                      <PhoneIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span>{loc.phone.replace('+226 ', '')}</span>
+                    </a>
+                    <a
+                      href={`https://wa.me/${loc.whatsapp}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setContactMenuMode(null)}
+                      className="py-2 px-2.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white font-extrabold text-xs inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition"
+                    >
+                      <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
+                </div>
               ))}
             </div>
           </div>

@@ -6,7 +6,7 @@ import { useCart, formatCFA } from '@/components/CartContext';
 import { PhoneIcon, CloseIcon } from '@/components/Icons';
 import { matchesDishSearch } from '@/lib/db';
 import { safeCssImageUrl } from '@/lib/validation';
-import { formatPhoneList, toTelHref } from '@/lib/phone';
+import { toTelHref } from '@/lib/phone';
 
 const CATEGORY_TABS = [
   { key: 'Tous', label: 'Tout', img: '/images/plats/riz-gras.jpg', quad: 'quad-full' },
@@ -27,7 +27,7 @@ export default function NotreMenuPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('Tous');
   const [search, setSearch] = useState('');
   const [filtersReady, setFiltersReady] = useState<boolean>(false);
-  const { dishes, settings, openDishSelector } = useCart();
+  const { dishes, locations, openDishSelector } = useCart();
 
   useEffect(() => {
     try {
@@ -75,16 +75,17 @@ export default function NotreMenuPage() {
     } catch {}
   };
 
-  const phoneList = formatPhoneList(settings.phone, settings.phone_2);
-
-  // La Carte présente l'ensemble des produits proposés par le restaurant,
-  // toutes catégories confondues, indépendamment du Menu du Jour.
+  // Dès que le client tape une recherche, on cherche dans TOUTE la carte
+  // (sans rester bloqué dans l'onglet de catégorie sélectionné).
+  const isSearching = search.trim() !== '';
   const baseList =
-    selectedCategory === 'Tous'
+    isSearching || selectedCategory === 'Tous'
       ? dishes
       : dishes.filter(d => d.category === selectedCategory);
 
-  const visibleDishes = baseList.filter(d => matchesDishSearch(d, search));
+  const visibleDishes = isSearching
+    ? baseList.filter(d => matchesDishSearch(d, search))
+    : baseList;
 
   return (
     <ClientShell>
@@ -95,12 +96,12 @@ export default function NotreMenuPage() {
               Notre Carte — Tous nos Plats &amp; Spécialités
             </h2>
             <p className="text-[11px] sm:text-sm text-stone-600">
-              Pour commander un plat, cliquez dessus ou appelez directement le{' '}
-              {phoneList.map((num, idx) => (
-                <React.Fragment key={num}>
-                  {idx > 0 && ' / '}
-                  <a href={toTelHref(num)} className="font-extrabold text-[#881313] underline whitespace-nowrap">
-                    {num}
+              Cliquez sur un plat ou appelez directement{' '}
+              {locations.map((loc, idx) => (
+                <React.Fragment key={loc.id}>
+                  {idx > 0 && ' | '}
+                  <a href={toTelHref(loc.phone)} className="font-extrabold text-[#881313] underline whitespace-nowrap">
+                    {loc.name} : {loc.phone.replace('+226 ', '')}
                   </a>
                 </React.Fragment>
               ))}.
@@ -156,6 +157,12 @@ export default function NotreMenuPage() {
         </div>
 
         {/* Grille compacte des plats (sans badge Disponible / Non disponible) */}
+        {isSearching && (
+          <p className="text-[11px] sm:text-xs font-bold text-[#881313] bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1 inline-block">
+            Recherche dans toute la carte : {visibleDishes.length}{' '}
+            {visibleDishes.length > 1 ? 'résultats' : 'résultat'}
+          </p>
+        )}
         {!filtersReady ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3" aria-busy="true">
             {Array.from({ length: 8 }).map((_, idx) => (

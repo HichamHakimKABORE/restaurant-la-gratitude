@@ -3,9 +3,15 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { INITIAL_DISHES, INITIAL_SETTINGS, type Dish, type RestaurantSettings } from '@/lib/db';
 import { CheckIcon, CloseIcon, PhoneIcon, WhatsAppIcon } from './Icons';
-import { RESTAURANT_PHONE_DISPLAY, RESTAURANT_WHATSAPP } from '@/lib/constants';
 import { safeCssImageUrl } from '@/lib/validation';
-import { formatPhoneList, toTelHref } from '@/lib/phone';
+import { toTelHref } from '@/lib/phone';
+import {
+  getLocationById,
+  resolveLocationsFromSettings,
+  type LocationKey,
+  type RestaurantLocation
+} from '@/data/locations';
+import { hasSelectableDishOptions } from '@/lib/dish-options';
 
 export interface CartItem extends Dish {
   cartKey: string;
@@ -20,10 +26,15 @@ interface CartContextType {
   refreshDishes: () => Promise<void>;
   settings: RestaurantSettings;
   setSettings: React.Dispatch<React.SetStateAction<RestaurantSettings>>;
+  locations: RestaurantLocation[];
+  preferredSite: LocationKey;
+  setPreferredSite: (site: LocationKey) => void;
   openDishSelector: (dish: Dish) => void;
   toast: string | null;
   showToast: (msg: string) => void;
 }
+
+const defaultLocations = resolveLocationsFromSettings(INITIAL_SETTINGS);
 
 const CartContext = createContext<CartContextType>({
   dishes: INITIAL_DISHES,
@@ -32,6 +43,9 @@ const CartContext = createContext<CartContextType>({
   refreshDishes: async () => {},
   settings: INITIAL_SETTINGS,
   setSettings: () => {},
+  locations: defaultLocations,
+  preferredSite: 'zagtouli',
+  setPreferredSite: () => {},
   openDishSelector: () => {},
   toast: null,
   showToast: () => {}
@@ -46,6 +60,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [dishes, setDishesState] = useState<Dish[]>(INITIAL_DISHES);
   const [loadingDishes, setLoadingDishes] = useState<boolean>(true);
   const [settings, setSettings] = useState<RestaurantSettings>(INITIAL_SETTINGS);
+  const [preferredSite, setPreferredSiteState] = useState<LocationKey>('zagtouli');
   const [toast, setToast] = useState<string | null>(null);
   const [modalDish, setModalDish] = useState<Dish | null>(null);
   const [selectedOpt, setSelectedOpt] = useState<string>('');
@@ -56,6 +71,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const lastFetchAtRef = useRef<number>(0);
   const dishesCacheHydratedRef = useRef<boolean>(false);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const locations = resolveLocationsFromSettings(settings);
+  const activeLocation = getLocationById(locations, preferredSite);
+
+  const setPreferredSite = (site: LocationKey) => {
+    setPreferredSiteState(site);
+    try {
+      localStorage.setItem('gratitude_site_v1', site);
+    } catch {}
+  };
 
   const persistDishesCache = (list: Dish[]) => {
     try {
@@ -140,6 +165,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           setSettings(parsedSettings);
         }
       }
+      const savedSite = localStorage.getItem('gratitude_site_v1');
+      if (savedSite === 'zagtouli' || savedSite === 'gounghin') {
+        setPreferredSiteState(savedSite);
+      }
     } catch {}
 
     refreshDishes();
@@ -196,13 +225,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const openDishSelector = (dish: Dish) => {
     const opts = Array.isArray(dish.options_json) ? dish.options_json : [];
+    const useButtons = hasSelectableDishOptions(dish);
     setModalDish(dish);
-    setSelectedOpt(opts.length > 0 ? opts[0] : '');
+    setSelectedOpt(useButtons && opts.length > 0 ? opts[0] : '');
     setModalQty(1);
   };
 
-  const activePhoneList = formatPhoneList(settings.phone, settings.phone_2, RESTAURANT_PHONE_DISPLAY);
-  const activeWhatsApp = (settings.whatsapp || RESTAURANT_WHATSAPP).replace(/[^0-9]/g, '') || RESTAURANT_WHATSAPP;
+  const activeWhatsApp = activeLocation.whatsapp;
 
   const addCurrentDishToSelection = (dish: Dish, opt: string, qty: number) => {
     const key = `${dish.id}::${opt || ''}`;
@@ -265,7 +294,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     ];
     const grandTotal = itemsToSend.reduce((acc, it) => acc + it.price * it.qty, 0);
     const lines = [
-      `Bonjour *${settings.restaurant_name || 'Restaurant La Gratitude'}*,`,
+      `Bonjour *${activeLocation.label}*,`,
       `Je souhaite commander :`,
       ...itemsToSend.map(
         it =>
@@ -280,7 +309,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const getSelectionOnlyWhatsAppUrl = () => {
     const grandTotal = selectionList.reduce((acc, it) => acc + it.price * it.qty, 0);
     const lines = [
-      `Bonjour *${settings.restaurant_name || 'Restaurant La Gratitude'}*,`,
+      `Bonjour *${activeLocation.label}*,`,
       `Je souhaite commander :`,
       ...selectionList.map(
         it =>
@@ -306,6 +335,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         refreshDishes,
         settings,
         setSettings,
+        locations,
+        preferredSite,
+        setPreferredSite,
         openDishSelector,
         toast,
         showToast
@@ -403,6 +435,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() =>
+                  setPreferredSite(preferredSite === 'zagtouli' ? 'gounghin' : 'zagtouli')
+                }
+                className="touch-manipulation px-2 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 border border-amber-400/40 font-extrabold text-[10px] sm:text-xs whitespace-nowrap transition"
+                title="Changer de restaurant"
+              >
+                {activeLocation.name} ⇄
+              </button>
               <a
                 href={getSelectionOnlyWhatsAppUrl()}
                 target="_blank"
@@ -412,16 +454,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
                 <span>WhatsApp</span>
               </a>
-              {activePhoneList.map((num, idx) => (
-                <a
-                  key={num}
-                  href={toTelHref(num)}
-                  className="touch-manipulation px-3 py-2 rounded-xl bg-[#881313] hover:bg-[#a81c1c] active:scale-95 text-white font-extrabold text-xs shadow inline-flex items-center gap-1.5 whitespace-nowrap transition"
-                >
-                  <PhoneIcon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{activePhoneList.length > 1 ? `N° ${idx + 1}` : 'Appeler'}</span>
-                </a>
-              ))}
+              <a
+                href={toTelHref(activeLocation.phone)}
+                className="touch-manipulation px-3 py-2 rounded-xl bg-[#881313] hover:bg-[#a81c1c] active:scale-95 text-white font-extrabold text-xs shadow inline-flex items-center gap-1.5 whitespace-nowrap transition"
+              >
+                <PhoneIcon className="w-3.5 h-3.5 shrink-0" />
+                <span>Appeler</span>
+              </a>
             </div>
           </div>
         </div>
@@ -514,12 +553,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 </p>
               )}
 
-              {/* Options Radio Pills (2 colonnes quand plusieurs choix) */}
+              {/* Options (mode hybride 2b) : boutons cliquables uniquement sur les plats regroupés, simple texte pour les autres */}
               {Array.isArray(modalDish.options_json) &&
-                modalDish.options_json.length > 0 && (
+                modalDish.options_json.length > 0 &&
+                (hasSelectableDishOptions(modalDish) ? (
                   <div className="space-y-1.5">
                     <label className="block text-[11px] sm:text-xs font-extrabold text-[#2b1810]">
-                      Choix / préférence :
+                      Choisissez votre variante :
                     </label>
                     <div
                       className={`grid gap-1.5 max-h-32 overflow-y-auto ${
@@ -551,7 +591,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                       ))}
                     </div>
                   </div>
-                )}
+                ) : (
+                  <p className="text-[11px] text-stone-600 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5 leading-snug">
+                    <span className="font-extrabold text-[#2b1810]">Préférences possibles :</span>{' '}
+                    {modalDish.options_json.join(' • ')}
+                    <span className="block text-[10px] text-stone-500 mt-0.5">
+                      À préciser sur WhatsApp ou à l’appel.
+                    </span>
+                  </p>
+                ))}
 
               {/* Quantité + action discrète "+ Liste" (remplace l'ancien gros bouton du bas) */}
               <div className="flex items-center justify-between gap-2 bg-[#fdf5e8] px-2.5 py-1.5 rounded-xl border border-[#dec6a7] text-xs">
@@ -624,8 +672,33 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 </div>
               )}
 
-              {/* Commande directe : WhatsApp principal, numéros d'appel côte à côte sur 1 seule ligne */}
-              <div className="space-y-1.5 pt-1.5 border-t border-stone-200">
+              {/* Choix de la localité + commande directe (WhatsApp et appel pour le site choisi) */}
+              <div className="space-y-2 pt-1.5 border-t border-stone-200">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-extrabold text-[#2b1810] shrink-0">
+                    Restaurant :
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5 flex-1">
+                    {locations.map(loc => {
+                      const active = loc.id === activeLocation.id;
+                      return (
+                        <button
+                          key={loc.id}
+                          type="button"
+                          onClick={() => setPreferredSite(loc.id)}
+                          className={`touch-manipulation py-1.5 px-2 rounded-xl border-2 text-[11px] font-extrabold transition truncate ${
+                            active
+                              ? 'bg-[#881313] text-white border-[#881313] shadow-sm'
+                              : 'bg-white text-stone-700 border-stone-200 hover:border-[#881313]/50'
+                          }`}
+                        >
+                          {loc.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <a
                   href={getWhatsAppDirectUrl(modalDish, selectedOpt, modalQty)}
                   target="_blank"
@@ -633,24 +706,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                   className="touch-manipulation w-full py-2.5 px-3 rounded-xl bg-[#16a34a] hover:bg-[#15803d] active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow flex items-center justify-center gap-2 whitespace-nowrap transition"
                 >
                   <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                  <span>Commander sur WhatsApp</span>
+                  <span>WhatsApp — {activeLocation.name}</span>
                 </a>
-                <div
-                  className={`grid gap-1.5 ${
-                    activePhoneList.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
-                  }`}
+                <a
+                  href={toTelHref(activeLocation.phone)}
+                  className="touch-manipulation w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#881313] to-[#680e0e] hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-xs shadow flex items-center justify-center gap-1.5 whitespace-nowrap transition"
                 >
-                  {activePhoneList.map(num => (
-                    <a
-                      key={num}
-                      href={toTelHref(num)}
-                      className="touch-manipulation w-full py-2 px-2 rounded-xl bg-gradient-to-r from-[#881313] to-[#680e0e] hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-[11px] sm:text-xs shadow flex items-center justify-center gap-1 whitespace-nowrap transition"
-                    >
-                      <PhoneIcon className="w-3.5 h-3.5 shrink-0" />
-                      <span>{activePhoneList.length > 1 ? num.replace('+226 ', '') : `Appeler le ${num}`}</span>
-                    </a>
-                  ))}
-                </div>
+                  <PhoneIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    Appeler {activeLocation.name} : {activeLocation.phone.replace('+226 ', '')}
+                  </span>
+                </a>
               </div>
             </div>
           </div>

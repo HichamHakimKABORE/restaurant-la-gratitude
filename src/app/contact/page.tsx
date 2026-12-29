@@ -1,360 +1,159 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import ClientShell from '@/components/ClientShell';
 import { useCart } from '@/components/CartContext';
-import { CarIcon, WalkIcon, MapPinIcon, CompassIcon, PhoneIcon, ClockIcon, WhatsAppIcon } from '@/components/Icons';
-import { formatPhoneList, toTelHref } from '@/lib/phone';
-
-// Exact GPS Coordinates of Restaurant La Gratitude (12°19'57.62"N, 1°37'52.36"O)
-const RESTAURANT_LAT = 12.332672;
-const RESTAURANT_LNG = -1.631211;
-const RESTAURANT_DMS = `12°19'57.62"N  1°37'52.36"O`;
-
-function calculateDistanceKm(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number
-): number {
-  const R = 6371; // Earth radius in km
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
-}
+import { MapPinIcon, CompassIcon, PhoneIcon, ClockIcon, WhatsAppIcon } from '@/components/Icons';
+import { toTelHref } from '@/lib/phone';
 
 export default function ContactPage() {
-  const { settings } = useCart();
-  const phoneList = formatPhoneList(settings.phone, settings.phone_2);
-  const whatsappNum = (settings.whatsapp || '22677007849').replace(/[^0-9]/g, '') || '22677007849';
-
-  const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(
-    null
-  );
-  const [mapOrigin, setMapOrigin] = useState<{ lat: number; lng: number } | null>(
-    null
-  );
-  const [geoStatus, setGeoStatus] = useState<string>('');
-  const [isTracking, setIsTracking] = useState<boolean>(false);
-  const [travelMode, setTravelMode] = useState<'driving' | 'walking'>('driving');
-
-  // Watch device GPS position in real time when tracking is enabled
-  useEffect(() => {
-    if (!isTracking) return;
-    if (typeof window === 'undefined' || !('geolocation' in navigator)) {
-      setGeoStatus(
-        'La géolocalisation n’est pas disponible sur cet appareil.'
-      );
-      return;
-    }
-
-    setGeoStatus('Recherche du signal GPS de votre appareil en cours...');
-    const watchId = navigator.geolocation.watchPosition(
-      pos => {
-        const nextPos = {
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude
-        };
-        setUserPos(nextPos);
-        setMapOrigin(prev => {
-          if (!prev) return nextPos;
-          const movedKm = calculateDistanceKm(prev.lat, prev.lng, nextPos.lat, nextPos.lng);
-          return movedKm > 0.05 ? nextPos : prev;
-        });
-        setGeoStatus('Position GPS verrouillée — Suivi en direct actif');
-      },
-      err => {
-        console.warn('Geolocation error:', err);
-        setIsTracking(false);
-        setGeoStatus(
-          'Autorisez l’accès à votre position GPS dans votre navigateur ou cliquez sur "Lancer le guidage vocal Google Maps".'
-        );
-      },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 5000,
-        timeout: 15000
-      }
-    );
-
-    return () => navigator.geolocation.clearWatch(watchId);
-  }, [isTracking]);
-
-  const handleStartLiveRoute = () => {
-    if (typeof window === 'undefined' || !('geolocation' in navigator)) {
-      window.open(
-        `https://www.google.com/maps/dir/?api=1&destination=${RESTAURANT_LAT},${RESTAURANT_LNG}&travelmode=${travelMode}`,
-        '_blank',
-        'noopener,noreferrer'
-      );
-      return;
-    }
-    if (userPos) {
-      setMapOrigin(userPos);
-    }
-    setIsTracking(true);
-  };
-
-  const openNativeGpsNavigation = () => {
-    const originParam = userPos
-      ? `&origin=${userPos.lat},${userPos.lng}`
-      : '';
-    const url = `https://www.google.com/maps/dir/?api=1${originParam}&destination=${RESTAURANT_LAT},${RESTAURANT_LNG}&travelmode=${travelMode}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
-
-  const distanceKm = userPos
-    ? calculateDistanceKm(
-        userPos.lat,
-        userPos.lng,
-        RESTAURANT_LAT,
-        RESTAURANT_LNG
-      )
-    : null;
-
-  const estimatedMinutes =
-    distanceKm !== null
-      ? travelMode === 'driving'
-        ? Math.max(2, Math.round((distanceKm / 35) * 60))
-        : Math.max(3, Math.round((distanceKm / 4.8) * 60))
-      : null;
-
-  // Map iframe URL: use stabilized mapOrigin so minor GPS jitter does not reload the iframe continuously
-  const mapEmbedUrl = mapOrigin
-    ? `https://maps.google.com/maps?saddr=${mapOrigin.lat},${mapOrigin.lng}&daddr=${RESTAURANT_LAT},${RESTAURANT_LNG}&hl=fr&output=embed`
-    : `https://maps.google.com/maps?q=${RESTAURANT_LAT},${RESTAURANT_LNG}&hl=fr&z=17&output=embed`;
+  const { settings, locations } = useCart();
+  const hours = settings.opening_hours || 'Lundi au Dimanche : de 07h00 à 23h00';
 
   return (
     <ClientShell>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Coordonnées & Contrôleur d'Itinéraire GPS en Direct */}
-        <div className="lg:col-span-5 bg-white/90 backdrop-blur-[2px] rounded-2xl border-2 border-[#e6d5c3] shadow-lg p-6 space-y-5 relative overflow-hidden">
-          <div className="flex items-center gap-4 border-b border-stone-200 pb-4">
+      <div className="space-y-4 sm:space-y-6">
+        {/* En-tête de la page Contact */}
+        <div className="bg-white/95 rounded-2xl border-2 border-[#e6d5c3] shadow-lg p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <img
               src="/images/logo_gratitude.jpg"
-              alt="Logo"
-              className="w-16 h-16 rounded-full object-cover border-2 border-[#d99b26] shadow"
+              alt="Logo Restaurant La Gratitude"
+              className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border-2 border-[#d99b26] shadow shrink-0"
             />
             <div>
-              <h2 className="text-xl font-extrabold text-[#2b1810]">
-                Contact &amp; Itinéraire GPS
+              <h2 className="text-lg sm:text-2xl font-extrabold text-[#2b1810]">
+                Nos 2 Restaurants — Contact &amp; Adresses
               </h2>
               <p className="text-xs sm:text-sm text-stone-600">
-                Restaurant La Gratitude — Zagtouli, route de Bobo
+                Même carte, mêmes prix et mêmes horaires à Zagtouli et à Gounghin (Ouagadougou).
               </p>
             </div>
           </div>
 
-          {/* Live GPS Tracking Card */}
-          <div className="p-4 rounded-2xl bg-gradient-to-b from-[#7a1212] to-[#540b0b] text-white space-y-3 border-2 border-[#eab308] shadow-md">
-            <div className="flex items-center justify-between">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#eab308] text-[#2b1810] font-extrabold text-xs">
-                Navigation GPS en Direct
-              </span>
-              <span className="text-xs font-mono text-amber-200">
-                {RESTAURANT_DMS}
-              </span>
-            </div>
-
-            <p className="text-xs text-amber-100 leading-relaxed">
-              Activez le suivi GPS pour tracer l’itinéraire exact depuis votre téléphone ou ordinateur jusqu’au restaurant.
-            </p>
-
-            {/* Mode de déplacement */}
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setTravelMode('driving')}
-                className={`py-2 px-3 rounded-xl font-extrabold text-xs transition inline-flex items-center justify-center gap-1.5 ${
-                  travelMode === 'driving'
-                    ? 'bg-[#eab308] text-[#2b1810] shadow'
-                    : 'bg-white/10 text-amber-100 hover:bg-white/20'
-                }`}
-              >
-                <CarIcon className="w-4 h-4 shrink-0" />
-                <span>Voiture / Moto</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTravelMode('walking')}
-                className={`py-2 px-3 rounded-xl font-extrabold text-xs transition inline-flex items-center justify-center gap-1.5 ${
-                  travelMode === 'walking'
-                    ? 'bg-[#eab308] text-[#2b1810] shadow'
-                    : 'bg-white/10 text-amber-100 hover:bg-white/20'
-                }`}
-              >
-                <WalkIcon className="w-4 h-4 shrink-0" />
-                <span>À pied</span>
-              </button>
-            </div>
-
-            {/* Live Distance & Time Readout */}
-            {userPos && distanceKm !== null && (
-              <div className="bg-black/35 rounded-xl p-3 border border-white/15 grid grid-cols-2 gap-2 text-center">
-                <div>
-                  <span className="text-xs text-amber-200 block">Distance</span>
-                  <strong className="text-base font-extrabold text-white">
-                    {distanceKm.toFixed(2)} km
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-xs text-amber-200 block">
-                    Temps estimé
-                  </span>
-                  <strong className="text-base font-extrabold text-[#facc15]">
-                    ~ {estimatedMinutes} min
-                  </strong>
-                </div>
-              </div>
-            )}
-
-            {geoStatus && (
-              <div className="text-xs text-emerald-300 font-semibold">
-                ● {geoStatus}
-              </div>
-            )}
-
-            <div className="space-y-2 pt-0.5">
-              <button
-                type="button"
-                onClick={handleStartLiveRoute}
-                className="w-full py-2.5 sm:py-3 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-[#facc15] to-[#eab308] sm:hover:brightness-110 active:scale-95 text-[#2b1810] font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2"
-              >
-                <MapPinIcon className="w-4 h-4 shrink-0" />
-                <span>Tracer l’itinéraire depuis ma position sur la carte</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={openNativeGpsNavigation}
-                className="w-full py-2 sm:py-2.5 px-3 sm:px-4 rounded-xl bg-[#16a34a] sm:hover:bg-[#15803d] active:scale-95 text-white font-extrabold text-xs shadow transition flex items-center justify-center gap-2"
-              >
-                <CompassIcon className="w-4 h-4 shrink-0" />
-                <span>Lancer le guidage vocal Google Maps (Suivi en direct)</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Info Cards */}
-          <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm">
-            <div className="p-2.5 sm:p-3.5 rounded-xl bg-[#fdf5e8] border border-[#dec6a7]">
-              <strong className="flex items-center gap-1.5 text-[#881313] mb-0.5">
-                <MapPinIcon className="w-4 h-4 shrink-0" />
-                <span>Adresse &amp; Coordonnées GPS exactes :</span>
-              </strong>
-              <p className="font-bold text-[#2b1810]">
-                {settings.address || 'Zagtouli, Route de Bobo (RN1) — Ouagadougou, Burkina Faso'}
-              </p>
-              <p className="text-xs font-mono text-stone-600 mt-1">
-                GPS : {RESTAURANT_DMS} ({RESTAURANT_LAT}, {RESTAURANT_LNG})
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-[#fdf5e8] border border-[#dec6a7] flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <strong className="flex items-center gap-1.5 text-[#881313]">
-                  <PhoneIcon className="w-4 h-4 shrink-0" />
-                  <span>Téléphone &amp; WhatsApp :</span>
-                </strong>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-extrabold text-base text-[#2b1810]">
-                  {phoneList.map((num, idx) => (
-                    <React.Fragment key={num}>
-                      {idx > 0 && <span className="text-stone-400 font-bold">/</span>}
-                      <span>{num}</span>
-                    </React.Fragment>
-                  ))}
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {phoneList.map((num, idx) => (
-                  <a
-                    key={num}
-                    href={toTelHref(num)}
-                    className="px-3.5 py-2 rounded-xl bg-[#881313] hover:bg-[#680e0e] text-white font-bold text-xs shadow inline-flex items-center gap-1.5 transition"
-                  >
-                    <PhoneIcon className="w-3.5 h-3.5" />
-                    <span>{phoneList.length > 1 ? `Appeler ${idx + 1}` : 'Appeler'}</span>
-                  </a>
-                ))}
-                <a
-                  href={`https://wa.me/${whatsappNum}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3.5 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-bold text-xs shadow inline-flex items-center gap-1.5 transition"
-                >
-                  <WhatsAppIcon className="w-3.5 h-3.5" />
-                  <span>WhatsApp</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-[#fdf5e8] border border-[#dec6a7]">
-              <strong className="flex items-center gap-1.5 text-[#881313]">
-                <ClockIcon className="w-4 h-4 shrink-0" />
-                <span>Horaires d’ouverture :</span>
-              </strong>
-              <p className="font-bold text-[#2b1810]">
-                {settings.opening_hours || 'Lundi au Dimanche : de 07h00 à 23h00'}
-              </p>
-            </div>
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#fdf5e8] border border-[#dec6a7] text-xs font-bold text-[#2b1810]">
+            <ClockIcon className="w-4 h-4 text-[#881313] shrink-0" />
+            <span>{hours}</span>
           </div>
         </div>
 
-        {/* Right Column: Carte Interactive avec Point Exact (12.332672, -1.631211) et Trajet en Direct */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border-2 border-[#881313] shadow-lg overflow-hidden flex flex-col">
-          <div className="bg-gradient-to-r from-[#7a1212] to-[#991b1b] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#eab308]">
-            <div>
-              <span className="font-extrabold text-sm flex items-center gap-1.5">
-                {userPos ? (
-                  <>
-                    <CompassIcon className="w-4 h-4 text-[#facc15] shrink-0" />
-                    <span>Itinéraire en Direct : Votre Appareil → Restaurant La Gratitude</span>
-                  </>
-                ) : (
-                  <>
-                    <MapPinIcon className="w-4 h-4 text-[#facc15] shrink-0" />
-                    <span>Position Exacte : Restaurant La Gratitude (Zagtouli)</span>
-                  </>
-                )}
-              </span>
-              <span className="text-xs text-amber-200 font-mono">
-                {RESTAURANT_DMS} • Élév. 328 m
-              </span>
-            </div>
+        {/* Deux cartes : Zagtouli (avec vraie carte Google Maps) & Gounghin (demande de position WhatsApp) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-stretch">
+          {locations.map(loc => {
+            const askLocationText = `Bonjour La Gratitude (${loc.name}), pouvez-vous m'envoyer la position Google Maps du restaurant ?`;
+            const mapEmbedUrl =
+              loc.hasMap && loc.lat !== null && loc.lng !== null
+                ? `https://maps.google.com/maps?q=${loc.lat},${loc.lng}&hl=fr&z=17&output=embed`
+                : null;
+            const externalMapUrl =
+              loc.hasMap && loc.lat !== null && loc.lng !== null
+                ? `https://www.google.com/maps/search/?api=1&query=${loc.lat},${loc.lng}`
+                : null;
 
-            {(userPos || mapOrigin) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsTracking(false);
-                  setUserPos(null);
-                  setMapOrigin(null);
-                  setGeoStatus('');
-                }}
-                className="px-3 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold"
+            return (
+              <section
+                key={loc.id}
+                className="bg-white/95 rounded-2xl border-2 border-[#881313] shadow-lg overflow-hidden flex flex-col"
               >
-                Recentrer sur le restaurant
-              </button>
-            )}
-          </div>
+                <div className="bg-gradient-to-r from-[#7a1212] to-[#991b1b] text-white px-4 sm:px-5 py-3.5 border-b-2 border-[#eab308] flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-extrabold text-base sm:text-lg leading-tight">
+                      {loc.label}
+                    </h3>
+                    <span className="text-xs text-amber-100">
+                      {loc.shortAddress}
+                    </span>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-[#eab308] text-[#2b1810] font-extrabold text-[11px] whitespace-nowrap shrink-0">
+                    {loc.name}
+                  </span>
+                </div>
 
-          <div className="flex-1 min-h-[460px] w-full bg-stone-100 relative">
-            <iframe
-              key={mapEmbedUrl}
-              title="Carte GPS Restaurant La Gratitude"
-              src={mapEmbedUrl}
-              className="w-full h-full min-h-[460px] border-0"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
+                <div className="p-4 sm:p-5 space-y-3.5 flex-1 flex flex-col justify-between">
+                  <div className="space-y-3">
+                    <div className="p-3 rounded-xl bg-[#fdf5e8] border border-[#dec6a7] text-xs sm:text-sm space-y-1">
+                      <strong className="flex items-center gap-1.5 text-[#881313]">
+                        <MapPinIcon className="w-4 h-4 shrink-0" />
+                        <span>Adresse :</span>
+                      </strong>
+                      <p className="font-bold text-[#2b1810]">{loc.address}</p>
+                      {loc.dms && (
+                        <p className="text-[11px] font-mono text-stone-500">
+                          GPS : {loc.dms}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <a
+                        href={toTelHref(loc.phone)}
+                        className="py-2.5 px-3 rounded-xl bg-[#881313] hover:bg-[#680e0e] text-white font-extrabold text-xs sm:text-sm shadow inline-flex items-center justify-center gap-2 whitespace-nowrap transition"
+                      >
+                        <PhoneIcon className="w-4 h-4 shrink-0" />
+                        <span>{loc.phone}</span>
+                      </a>
+                      <a
+                        href={`https://wa.me/${loc.whatsapp}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="py-2.5 px-3 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-extrabold text-xs sm:text-sm shadow inline-flex items-center justify-center gap-2 whitespace-nowrap transition"
+                      >
+                        <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                        <span>WhatsApp {loc.name}</span>
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Carte Google Maps si les coordonnées exactes sont connues, sinon bloc propre WhatsApp */}
+                  {mapEmbedUrl && externalMapUrl ? (
+                    <div className="space-y-2 pt-2">
+                      <div className="w-full h-64 sm:h-72 rounded-xl overflow-hidden border border-[#dec6a7] bg-stone-100">
+                        <iframe
+                          title={`Carte Google Maps — ${loc.label}`}
+                          src={mapEmbedUrl}
+                          className="w-full h-full border-0"
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                        />
+                      </div>
+                      <a
+                        href={externalMapUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-2.5 px-3 rounded-xl bg-[#eab308] hover:brightness-105 text-[#2b1810] font-extrabold text-xs shadow inline-flex items-center justify-center gap-2 transition"
+                      >
+                        <CompassIcon className="w-4 h-4 shrink-0" />
+                        <span>Ouvrir dans Google Maps</span>
+                      </a>
+                    </div>
+                  ) : (
+                    <div className="mt-2 p-5 sm:p-6 rounded-xl bg-[#fdf5e8] border-2 border-dashed border-[#dec6a7] text-center space-y-3 flex flex-col items-center justify-center min-h-[260px]">
+                      <span className="w-12 h-12 rounded-full bg-amber-100 border border-amber-300 text-[#881313] flex items-center justify-center">
+                        <MapPinIcon className="w-6 h-6" />
+                      </span>
+                      <div className="space-y-1 max-w-xs">
+                        <p className="font-extrabold text-sm text-[#2b1810]">
+                          Localisation exacte bientôt ajoutée
+                        </p>
+                        <p className="text-xs text-stone-600 leading-relaxed">
+                          En attendant l’épingle sur la carte, écrivez-nous sur WhatsApp ou appelez-nous pour recevoir la position exacte du restaurant de {loc.name}.
+                        </p>
+                      </div>
+                      <a
+                        href={`https://wa.me/${loc.whatsapp}?text=${encodeURIComponent(askLocationText)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="py-2.5 px-4 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-extrabold text-xs shadow inline-flex items-center justify-center gap-2 transition"
+                      >
+                        <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                        <span>Demander la position sur WhatsApp</span>
+                      </a>
+                    </div>
+                  )}
+                </div>
+              </section>
+            );
+          })}
         </div>
       </div>
     </ClientShell>
