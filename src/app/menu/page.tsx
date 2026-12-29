@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import ClientShell from '@/components/ClientShell';
 import { useCart, formatCFA } from '@/components/CartContext';
 import { PhoneIcon, CloseIcon } from '@/components/Icons';
-import { matchesDishSearch } from '@/lib/db';
+import { filterAndSortDishesBySearch } from '@/lib/db';
 import { safeCssImageUrl } from '@/lib/validation';
 import { toTelHref } from '@/lib/phone';
 
@@ -76,16 +76,13 @@ export default function NotreMenuPage() {
   };
 
   // Dès que le client tape une recherche, on cherche dans TOUTE la carte
-  // (sans rester bloqué dans l'onglet de catégorie sélectionné).
+  // (sans rester bloqué dans l'onglet de catégorie sélectionné), trié par pertinence.
   const isSearching = search.trim() !== '';
-  const baseList =
-    isSearching || selectedCategory === 'Tous'
-      ? dishes
-      : dishes.filter(d => d.category === selectedCategory);
-
   const visibleDishes = isSearching
-    ? baseList.filter(d => matchesDishSearch(d, search))
-    : baseList;
+    ? filterAndSortDishesBySearch(dishes, search)
+    : selectedCategory === 'Tous'
+    ? dishes
+    : dishes.filter(d => d.category === selectedCategory);
 
   return (
     <ClientShell>

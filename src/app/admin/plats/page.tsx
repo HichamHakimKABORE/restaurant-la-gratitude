@@ -8,8 +8,8 @@ import { formatCFA, useCart } from '@/components/CartContext';
 import { CameraIcon, CloseIcon, PencilIcon } from '@/components/Icons';
 import {
   DAILY_SECTION_OPTIONS,
+  filterAndSortDishesBySearch,
   inferDailySectionFromDish,
-  matchesDishSearch,
   type DailySection,
   type Dish
 } from '@/lib/db';
@@ -387,15 +387,15 @@ export default function AdminPlatsPage() {
     }
   };
 
-  const filtered = dishes.filter(d => {
-    if (search.trim() !== '') {
-      return matchesDishSearch(d, search);
-    }
-    if (filter === 'Tous') return true;
-    if (filter === 'Menu du Jour') return d.availability_mode === 'daily';
-    if (filter === 'Sur Commande') return d.availability_mode !== 'daily';
-    return d.category === filter;
-  });
+  const filtered =
+    search.trim() !== ''
+      ? filterAndSortDishesBySearch(dishes, search)
+      : dishes.filter(d => {
+          if (filter === 'Tous') return true;
+          if (filter === 'Menu du Jour') return d.availability_mode === 'daily';
+          if (filter === 'Sur Commande') return d.availability_mode !== 'daily';
+          return d.category === filter;
+        });
 
   const modalContent = addModalOpen ? (
     <div

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import ClientShell from '@/components/ClientShell';
 import { useCart, formatCFA } from '@/components/CartContext';
 import { CheckIcon, BoltIcon, MapPinIcon, PhoneIcon, CompassIcon, WhatsAppIcon, ChefHatIcon, CloseIcon } from '@/components/Icons';
-import { sortDailyMenuDishes, matchesDishSearch } from '@/lib/db';
+import { sortDailyMenuDishes, filterAndSortDishesBySearch } from '@/lib/db';
 import { safeCssImageUrl } from '@/lib/validation';
 import { toTelHref } from '@/lib/phone';
 import { formatHourFr, isRestaurantOpenNow } from '@/lib/opening-hours';
@@ -105,10 +105,10 @@ export default function AccueilClientPage() {
   const currentDish = rotatingDishes.length > 0 ? rotatingDishes[currentSlideIdx % rotatingDishes.length] : null;
 
   // Dès que le client tape une recherche, on cherche dans TOUTE la carte
-  // (sans rester bloqué dans la catégorie active).
+  // (sans rester bloqué dans la catégorie active), trié par pertinence.
   const isHomeSearching = homeSearch.trim() !== '';
   const visibleGridDishes = isHomeSearching
-    ? dishes.filter(d => matchesDishSearch(d, homeSearch))
+    ? filterAndSortDishesBySearch(dishes, homeSearch)
     : selectedCategory === 'Tous'
     ? dishes
     : dishes.filter(d => d.category === selectedCategory);

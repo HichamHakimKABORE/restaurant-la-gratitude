@@ -249,25 +249,72 @@ function stripAccents(str: string): string {
     .toLowerCase();
 }
 
+const GROUPED_SEARCH_OPTION_SLUGS = new Set<string>([
+  'omelette-garnie',
+  'sandwich-1000',
+  'sandwich-500'
+]);
+
+function getDishSearchRank(
+  dish: { slug?: string; name: string; category?: string; options_json?: string[] },
+  normQuery: string
+): number {
+  const name = stripAccents(dish.name || '');
+  const category = stripAccents(dish.category || '');
+  if (name === normQuery) return 0;
+  if (name.startsWith(normQuery)) return 1;
+  // Correspondance en début d'un mot du nom (ex: "poulet" dans "Soupe de poulet", "to" dans "Tô")
+  const nameWords = name.split(/[^a-z0-9]+/).filter(Boolean);
+  if (nameWords.some(w => w.startsWith(normQuery))) return 2;
+  if (category.startsWith(normQuery)) return 3;
+  // Variantes regroupées uniquement (Omelette garnie, Sandwich spécial/classique)
+  // afin de ne pas mélanger les descriptions/accompagnements (ex: "poulet" ne remonte plus "Pizza Fermière").
+  if (dish.slug && GROUPED_SEARCH_OPTION_SLUGS.has(dish.slug) && Array.isArray(dish.options_json)) {
+    const optsNorm = stripAccents(dish.options_json.join(' '));
+    const optWords = optsNorm.split(/[^a-z0-9]+/).filter(Boolean);
+    if (optWords.some(w => w.startsWith(normQuery))) return 4;
+  }
+  return -1;
+}
+
 /**
- * Recherche insensible aux accents (ex: "to" trouve "Tô", "rabile" trouve "Rabilé")
- * dans le nom, la catégorie, la description et les options d'un plat.
+ * Recherche précise et insensible aux accents (ex: "to" trouve "Tô", "rabile" trouve "Rabilé") :
+ * cherche uniquement dans le nom, la catégorie et les variantes des 3 plats regroupés
+ * (pas dans les descriptions ni les préférences simples).
  */
 export function matchesDishSearch(
-  dish: { name: string; category?: string; description?: string; options_json?: string[] },
+  dish: { slug?: string; name: string; category?: string; description?: string; options_json?: string[] },
   query: string
 ): boolean {
   const q = stripAccents(query.trim());
   if (!q) return true;
-  const haystack = stripAccents(
-    [
-      dish.name,
-      dish.category || '',
-      dish.description || '',
-      Array.isArray(dish.options_json) ? dish.options_json.join(' ') : ''
-    ].join(' ')
-  );
-  return haystack.includes(q);
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return tokens.every(tok => getDishSearchRank(dish, tok) >= 0);
+}
+
+/**
+ * Filtre et trie les résultats de recherche par pertinence (nom d'abord, puis catégorie, puis variantes regroupées).
+ */
+export function filterAndSortDishesBySearch<
+  T extends { slug?: string; name: string; category?: string; description?: string; options_json?: string[]; display_order?: number; id?: number }
+>(list: T[], query: string): T[] {
+  const q = stripAccents(query.trim());
+  if (!q) return list;
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return list
+    .map(dish => {
+      const ranks = tokens.map(tok => getDishSearchRank(dish, tok));
+      if (ranks.some(r => r < 0)) return null;
+      return { dish, score: Math.max(...ranks) };
+    })
+    .filter((entry): entry is { dish: T; score: number } => entry !== null)
+    .sort((a, b) => {
+      if (a.score !== b.score) return a.score - b.score;
+      const orderDiff = (a.dish.display_order ?? 999) - (b.dish.display_order ?? 999);
+      if (orderDiff !== 0) return orderDiff;
+      return (a.dish.id ?? 0) - (b.dish.id ?? 0);
+    })
+    .map(entry => entry.dish);
 }
 
 declare global {
