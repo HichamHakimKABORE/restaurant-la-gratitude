@@ -149,7 +149,7 @@ export const INITIAL_DISHES: Dish[] = [
   { id: 15, slug: 'omelette-garnie', name: 'Omelette garnie (au choix)', category: 'Fast-food', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Omelette Gratitude', 'Omelette jambon fromage', 'Omelette espagnole chorizo'], image_url: '/images/plats/omelette-garnie.jpg', image_quadrant: 'quad-full', description: 'Omelette généreuse préparée au choix : Gratitude, jambon fromage ou espagnole chorizo.', display_order: 15 },
   { id: 18, slug: 'omelette-nature', name: 'Omelette nature', category: 'Fast-food', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Oignons & tomates', 'Nature simple'], image_url: '/images/plats/omelette-nature.jpg', image_quadrant: 'quad-full', description: 'Omelette classique aux œufs frais.', display_order: 18 },
   { id: 19, slug: 'sandwich-1000', name: 'Sandwich spécial (au choix)', category: 'Fast-food', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Sandwich Gratitude', 'Sandwich Composé', 'Sandwich Fromage'], image_url: '/images/plats/sandwich-1000.jpg', image_quadrant: 'quad-full', description: 'Baguette garnie au choix : Gratitude, Composé ou Fromage.', display_order: 19 },
-  { id: 20, slug: 'sandwich-500', name: 'Sandwich classique (au choix)', category: 'Fast-food', price: 500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Sandwich Poisson', 'Sandwich Viande'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Baguette chaude garnie au choix : Poisson ou Viande.', display_order: 20 },
+  { id: 20, slug: 'sandwich-500', name: 'Sandwich classique (au choix)', category: 'Fast-food', price: 500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Sandwich Poisson', 'Sandwich Viande'], image_url: '/images/plats/sandwich-500.jpg', image_quadrant: 'quad-full', description: 'Baguette chaude garnie au choix : Poisson ou Viande.', display_order: 20 },
   { id: 25, slug: 'jus-bissap', name: 'Jus de Bissap', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Glacé', 'À température'], image_url: '/images/plats/jus-bissap.jpg', image_quadrant: 'quad-full', description: 'Jus de bissap rouge maison bien frais.', display_order: 24 },
   { id: 42, slug: 'jus-gingembre', name: 'Jus de Gingembre', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Bien relevé', 'Doux'], image_url: '/images/plats/jus-gingembre.jpg', image_quadrant: 'quad-full', description: 'Gnamakoudji maison au gingembre frais.', display_order: 25 },
   { id: 43, slug: 'jus-pain-de-singe', name: 'Jus de Pain de singe (Tedo)', category: 'Boissons', price: 500, availability_mode: 'daily', daily_section: 'boissons', is_available_today: false, stock_status: 'soldout', options_json: ['Glacé', 'À température'], image_url: '/images/plats/jus-pain-de-singe.jpg', image_quadrant: 'quad-full', description: 'Jus onctueux de fruit de baobab (Tedo) préparé maison.', display_order: 26 },
@@ -179,9 +179,9 @@ export const INITIAL_DISHES: Dish[] = [
   { id: 50, slug: 'salade-nicoise', name: 'Salade Niçoise', category: 'Salades', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Citron & huile d’olive'], image_url: '/images/plats/salade-nicoise.jpg', image_quadrant: 'quad-full', description: 'Salade Niçoise traditionnelle aux légumes croquants, thon et olives.', display_order: 47 },
   { id: 51, slug: 'salade-tomate-thon', name: 'Salade Tomate au Thon', category: 'Salades', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Citron & huile d’olive'], image_url: '/images/plats/salade-tomate-thon.jpg', image_quadrant: 'quad-full', description: 'Tomates fraîches garnies au thon et fines herbes.', display_order: 48 },
   { id: 36, slug: 'salade-verte', name: 'Salade verte', category: 'Salades', price: 1500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Citron & huile d’olive'], image_url: '/images/plats/salade-verte.jpg', image_quadrant: 'quad-full', description: 'Salade verte croquante et vinaigrette maison.', display_order: 49 },
-  { id: 37, slug: 'hamburger', name: 'Hamburger', category: 'Fast-food', price: 1500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Complet Fromage', 'Sans oignons'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-bl', description: 'Hamburger maison au steak grillé, fromage fondant et crudités.', display_order: 50 },
-  { id: 38, slug: 'chawarma', name: 'Chawarma', category: 'Fast-food', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment', 'Sans piment'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-bl', description: 'Chawarma savoureux garni minute avec viande marinée et crudités.', display_order: 51 },
-  { id: 52, slug: 'pain-anglais', name: 'Pain Anglais', category: 'Fast-food', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment', 'Sans piment'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-bl', description: 'Pain anglais chaud généreusement garni minute.', display_order: 52 }
+  { id: 37, slug: 'hamburger', name: 'Hamburger', category: 'Fast-food', price: 1500, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Complet Fromage', 'Sans oignons'], image_url: '/images/plats/hamburger.jpg', image_quadrant: 'quad-full', description: 'Hamburger maison au steak grillé, fromage fondant et crudités.', display_order: 50 },
+  { id: 38, slug: 'chawarma', name: 'Chawarma', category: 'Fast-food', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment', 'Sans piment'], image_url: '/images/plats/chawarma.jpg', image_quadrant: 'quad-full', description: 'Chawarma savoureux garni minute avec viande marinée et crudités.', display_order: 51 },
+  { id: 52, slug: 'pain-anglais', name: 'Pain Anglais', category: 'Fast-food', price: 1000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment', 'Sans piment'], image_url: '/images/plats/pain-anglais.jpg', image_quadrant: 'quad-full', description: 'Pain anglais chaud généreusement garni minute.', display_order: 52 }
 ];
 
 function isTraditionalDishName(name: string): boolean {
@@ -365,7 +365,7 @@ export function invalidateMenuHistoryCache() {
   global._menuHistoryCache = undefined;
 }
 
-const CURRENT_SCHEMA_VERSION = 14;
+const CURRENT_SCHEMA_VERSION = 15;
 
 export async function ensureNeonSchema() {
   const sql = getNeonClient();
@@ -516,6 +516,7 @@ export async function ensureNeonSchema() {
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS menu_group_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS categories_reorg_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_f1_v1 BOOLEAN DEFAULT FALSE`;
+      await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_f2_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS open_time VARCHAR(5) DEFAULT '07:00'`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS close_time VARCHAR(5) DEFAULT '23:00'`;
 
@@ -543,7 +544,7 @@ export async function ensureNeonSchema() {
       await sql`CREATE INDEX IF NOT EXISTS admin_audit_logs_action_idx ON admin_audit_logs(action, created_at DESC)`;
 
       // Initialisation unique de la galerie photos (ne réinsère jamais les photos si l'admin les supprime ensuite)
-      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1, menu_group_v1, categories_reorg_v1, real_images_lot_f1_v1 FROM restaurant_settings WHERE id = 1`;
+      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1, real_images_lot_e_v1, menu_group_v1, categories_reorg_v1, real_images_lot_f1_v1, real_images_lot_f2_v1 FROM restaurant_settings WHERE id = 1`;
       const isGalleryInit = Boolean(settingsInitRows[0]?.gallery_initialized);
       const isDailyCleanupDone = Boolean(settingsInitRows[0]?.daily_menu_cleanup_v1);
       const isMenuSplitDone = Boolean(settingsInitRows[0]?.menu_split_v1);
@@ -557,6 +558,7 @@ export async function ensureNeonSchema() {
       const isMenuGroupV1Done = Boolean(settingsInitRows[0]?.menu_group_v1);
       const isCategoriesReorgV1Done = Boolean(settingsInitRows[0]?.categories_reorg_v1);
       const isRealImagesLotF1Done = Boolean(settingsInitRows[0]?.real_images_lot_f1_v1);
+      const isRealImagesLotF2Done = Boolean(settingsInitRows[0]?.real_images_lot_f2_v1);
       if (!isDailyCleanupDone) {
         await sql`
           UPDATE dishes
@@ -977,6 +979,14 @@ export async function ensureNeonSchema() {
         await sql`UPDATE dishes SET image_url = '/images/plats/omelette-nature.jpg', image_quadrant = 'quad-full' WHERE slug = 'omelette-nature' OR LOWER(name) LIKE '%omelette nature%'`;
         await sql`UPDATE dishes SET image_url = '/images/plats/sandwich-1000.jpg', image_quadrant = 'quad-full' WHERE slug = 'sandwich-1000' OR LOWER(name) LIKE '%sandwich sp%'`;
         await sql`UPDATE restaurant_settings SET real_images_lot_f1_v1 = TRUE WHERE id = 1`;
+        global._dishesCache = undefined;
+      }
+      if (!isRealImagesLotF2Done) {
+        await sql`UPDATE dishes SET image_url = '/images/plats/sandwich-500.jpg', image_quadrant = 'quad-full' WHERE slug = 'sandwich-500' OR LOWER(name) LIKE '%sandwich classique%'`;
+        await sql`UPDATE dishes SET image_url = '/images/plats/hamburger.jpg', image_quadrant = 'quad-full' WHERE slug = 'hamburger' OR LOWER(name) LIKE '%hamburger%'`;
+        await sql`UPDATE dishes SET image_url = '/images/plats/chawarma.jpg', image_quadrant = 'quad-full' WHERE slug = 'chawarma' OR LOWER(name) LIKE '%chawarma%'`;
+        await sql`UPDATE dishes SET image_url = '/images/plats/pain-anglais.jpg', image_quadrant = 'quad-full' WHERE slug = 'pain-anglais' OR LOWER(name) LIKE '%pain anglais%'`;
+        await sql`UPDATE restaurant_settings SET real_images_lot_f2_v1 = TRUE WHERE id = 1`;
         global._dishesCache = undefined;
       }
       if (!isGalleryInit) {
