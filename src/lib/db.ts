@@ -162,12 +162,12 @@ export const INITIAL_DISHES: Dish[] = [
   { id: 30, slug: 'pizza-4-saisons', name: 'Pizza 4 Saisons', category: 'Pizzas', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Classique', 'Avec huile piquante'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-bl', description: 'Pizza 4 Saisons aux ingrédients variés et mozzarella.', display_order: 35 },
   { id: 31, slug: 'pizza-margherita', name: 'Pizza Margherita', category: 'Pizzas', price: 4000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Classique', 'Avec huile piquante'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-bl', description: 'Classique Pizza Margherita sauce tomate, mozzarella et origan.', display_order: 36 },
   { id: 44, slug: 'pizza-jambon-fromage', name: 'Pizza Jambon Fromage', category: 'Pizzas', price: 4000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Classique', 'Avec huile piquante'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-bl', description: 'Pizza Jambon-Fromage dorée au four avec mozzarella fondante.', display_order: 37 },
-  { id: 32, slug: 'poulet-flambe', name: 'Poulet Flambé', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment à part', 'Bien grillé'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-br', description: 'Poulet entier flambé aux épices maison, servi chaud et doré.', display_order: 38 },
-  { id: 45, slug: 'poulet-rabile', name: 'Poulet Rabilé', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment à part', 'Bien grillé'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-br', description: 'Poulet entier mariné et braisé façon rabilé authentique.', display_order: 39 },
-  { id: 46, slug: 'poulet-saute', name: 'Poulet Sauté', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Aux oignons & poivrons', 'Bien relevé'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-br', description: 'Poulet entier sauté à la poêle avec légumes et épices.', display_order: 40 },
-  { id: 47, slug: 'poulet-pane', name: 'Poulet Pané', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Croustillant', 'Avec sauce'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-br', description: 'Poulet entier pané bien croustillant et doré.', display_order: 41 },
-  { id: 48, slug: 'poulet-ail', name: 'Poulet à l’Ail', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Bien parfumé', 'Avec piment à part'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-br', description: 'Poulet entier rôti et parfumé à l’ail frais et fines herbes.', display_order: 42 },
-  { id: 33, slug: 'poulet-couscous', name: 'Poulet au couscous', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Couscous fin & légumes', 'Avec piment à part'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-br', description: 'Poulet entier servi avec semoule de couscous parfumée.', display_order: 43 },
+  { id: 32, slug: 'poulet-flambe', name: 'Poulet Flambé', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment à part', 'Bien grillé'], image_url: '/images/plats/poulet-flambe.jpg', image_quadrant: 'quad-full', description: 'Poulet entier flambé aux épices maison, servi chaud et doré.', display_order: 38 },
+  { id: 45, slug: 'poulet-rabile', name: 'Poulet Rabilé', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec piment à part', 'Bien grillé'], image_url: '/images/plats/poulet-rabile.jpg', image_quadrant: 'quad-full', description: 'Poulet entier mariné et braisé façon rabilé authentique.', display_order: 39 },
+  { id: 46, slug: 'poulet-saute', name: 'Poulet Sauté', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Aux oignons & poivrons', 'Bien relevé'], image_url: '/images/plats/poulet-saute.jpg', image_quadrant: 'quad-full', description: 'Poulet entier sauté à la poêle avec légumes et épices.', display_order: 40 },
+  { id: 47, slug: 'poulet-pane', name: 'Poulet Pané', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Croustillant', 'Avec sauce'], image_url: '/images/plats/poulet-pane.jpg', image_quadrant: 'quad-full', description: 'Poulet entier pané bien croustillant et doré.', display_order: 41 },
+  { id: 48, slug: 'poulet-ail', name: 'Poulet à l’Ail', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Bien parfumé', 'Avec piment à part'], image_url: '/images/plats/poulet-ail.jpg', image_quadrant: 'quad-full', description: 'Poulet entier rôti et parfumé à l’ail frais et fines herbes.', display_order: 42 },
+  { id: 33, slug: 'poulet-couscous', name: 'Poulet au couscous', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Couscous fin & légumes', 'Avec piment à part'], image_url: '/images/plats/poulet-couscous.jpg', image_quadrant: 'quad-full', description: 'Poulet entier servi avec semoule de couscous parfumée.', display_order: 43 },
   { id: 34, slug: 'mouton-au-four', name: 'Mouton au four', category: 'Grillades', price: 5000, availability_mode: 'order', is_available_today: true, stock_status: 'available', options_json: ['Avec Alloco', 'Avec Frites', 'Avec Pommes sautées', 'Viande seule'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-tl', description: 'Viande de mouton tendre rôtie au four aux herbes.', display_order: 44 },
   { id: 35, slug: 'salade-gratitude', name: 'Salade Gratitude', category: 'Salades', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Sans oignons'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-tr', description: 'Assiette fraîcheur signature La Gratitude richement garnie.', display_order: 45 },
   { id: 49, slug: 'salade-composee-speciale', name: 'Salade Composée', category: 'Salades', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Sans mayonnaise'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-tr', description: 'Salade composée fraîche aux crudités, œufs et assaisonnement.', display_order: 46 },
@@ -360,7 +360,7 @@ export function invalidateMenuHistoryCache() {
   global._menuHistoryCache = undefined;
 }
 
-const CURRENT_SCHEMA_VERSION = 8;
+const CURRENT_SCHEMA_VERSION = 9;
 
 export async function ensureNeonSchema() {
   const sql = getNeonClient();
@@ -505,6 +505,7 @@ export async function ensureNeonSchema() {
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS daily_section_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_a_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_b_v1 BOOLEAN DEFAULT FALSE`;
+      await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_c_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS open_time VARCHAR(5) DEFAULT '07:00'`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS close_time VARCHAR(5) DEFAULT '23:00'`;
 
@@ -532,7 +533,7 @@ export async function ensureNeonSchema() {
       await sql`CREATE INDEX IF NOT EXISTS admin_audit_logs_action_idx ON admin_audit_logs(action, created_at DESC)`;
 
       // Initialisation unique de la galerie photos (ne réinsère jamais les photos si l'admin les supprime ensuite)
-      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1 FROM restaurant_settings WHERE id = 1`;
+      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1 FROM restaurant_settings WHERE id = 1`;
       const isGalleryInit = Boolean(settingsInitRows[0]?.gallery_initialized);
       const isDailyCleanupDone = Boolean(settingsInitRows[0]?.daily_menu_cleanup_v1);
       const isMenuSplitDone = Boolean(settingsInitRows[0]?.menu_split_v1);
@@ -540,6 +541,7 @@ export async function ensureNeonSchema() {
       const isDailySectionV1Done = Boolean(settingsInitRows[0]?.daily_section_v1);
       const isRealImagesLotADone = Boolean(settingsInitRows[0]?.real_images_lot_a_v1);
       const isRealImagesLotBDone = Boolean(settingsInitRows[0]?.real_images_lot_b_v1);
+      const isRealImagesLotCDone = Boolean(settingsInitRows[0]?.real_images_lot_c_v1);
       if (!isDailyCleanupDone) {
         await sql`
           UPDATE dishes
@@ -709,6 +711,52 @@ export async function ensureNeonSchema() {
              OR LOWER(name) LIKE '%soupe boyaux%'
         `;
         await sql`UPDATE restaurant_settings SET real_images_lot_b_v1 = TRUE WHERE id = 1`;
+        global._dishesCache = undefined;
+      }
+      if (!isRealImagesLotCDone) {
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/poulet-flambe.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'poulet-flambe'
+             OR LOWER(name) LIKE '%poulet flamb%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/poulet-rabile.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'poulet-rabile'
+             OR LOWER(name) LIKE '%poulet rabil%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/poulet-saute.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'poulet-saute'
+             OR LOWER(name) LIKE '%poulet saut%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/poulet-pane.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'poulet-pane'
+             OR LOWER(name) LIKE '%poulet pan%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/poulet-ail.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'poulet-ail'
+             OR (LOWER(name) LIKE '%poulet%' AND LOWER(name) LIKE '%ail%')
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/poulet-couscous.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'poulet-couscous'
+             OR (LOWER(name) LIKE '%poulet%' AND LOWER(name) LIKE '%couscous%')
+        `;
+        await sql`UPDATE restaurant_settings SET real_images_lot_c_v1 = TRUE WHERE id = 1`;
         global._dishesCache = undefined;
       }
       if (!isGalleryInit) {
