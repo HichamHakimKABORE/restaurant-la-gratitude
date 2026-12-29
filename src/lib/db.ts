@@ -130,12 +130,12 @@ export const INITIAL_DISHES: Dish[] = [
   { id: 6, slug: 'soupe-poisson', name: 'Soupe de poisson', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Citron & piment', 'Sans piment'], image_url: '/images/plats/soupe-poisson.jpg', image_quadrant: 'quad-full', description: 'Soupe de poisson frais au citron vert et aromates.', display_order: 6 },
   { id: 7, slug: 'soupe-jarret', name: 'Soupe de jarret', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Nature'], image_url: '/images/plats/soupe-jarret.jpg', image_quadrant: 'quad-full', description: 'Soupe traditionnelle au jarret tendre longuement mijotée.', display_order: 7 },
   { id: 8, slug: 'soupe-boyaux', name: 'Soupe de boyaux', category: 'Soupes', price: 1500, availability_mode: 'daily', daily_section: 'soupes', is_available_today: false, stock_status: 'soldout', options_json: ['Avec pain', 'Bien relevée'], image_url: '/images/plats/soupe-boyaux.jpg', image_quadrant: 'quad-full', description: 'Soupe traditionnelle aux tripes bien assaisonnée.', display_order: 8 },
-  { id: 9, slug: 'brochettes-kaya', name: 'Brochettes Kaya (x5)', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Avec oignons & kankankan', 'Sans piment'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-tl', description: 'Portion de 5 brochettes Kaya grillées au feu de bois.', display_order: 9 },
-  { id: 10, slug: 'brochette-filet', name: 'Brochette Filet (x1)', category: 'Grillades', price: 500, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Bien cuit', 'Saignant'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-tl', description: 'Brochette de filet de bœuf tendre marinée et grillée.', display_order: 10 },
-  { id: 11, slug: 'brochettes-merguez', name: 'Brochettes Merguez (x4)', category: 'Grillades', price: 2000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Avec moutarde', 'Avec piment'], image_url: '/images/dishes_grid_4.jpg', image_quadrant: 'quad-bl', description: 'Portion de 4 merguez grillées bien dorées.', display_order: 11 },
-  { id: 12, slug: 'alloco', name: 'Alloco doré', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Avec sauce piment', 'Sans piment'], image_url: '/images/dishes_grid_2.jpg', image_quadrant: 'quad-tr', description: 'Bananes plantains mûres frites accompagnées de piment.', display_order: 12 },
-  { id: 13, slug: 'pommes-sautees', name: 'Pommes sautées', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['À l’ail & persil', 'Nature'], image_url: '/images/dishes_grid_4.jpg', image_quadrant: 'quad-bl', description: 'Pommes de terre sautées à l’ail et fines herbes.', display_order: 13 },
-  { id: 14, slug: 'frites', name: 'Assiette de Frites', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Ketchup / Mayonnaise', 'Nature'], image_url: '/images/dishes_grid_4.jpg', image_quadrant: 'quad-bl', description: 'Frites croustillantes dorées maison.', display_order: 14 },
+  { id: 9, slug: 'brochettes-kaya', name: 'Brochettes Kaya (x5)', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Avec oignons & kankankan', 'Sans piment'], image_url: '/images/plats/brochettes-kaya.jpg', image_quadrant: 'quad-full', description: 'Portion de 5 brochettes Kaya grillées au feu de bois.', display_order: 9 },
+  { id: 10, slug: 'brochette-filet', name: 'Brochette Filet (x1)', category: 'Grillades', price: 500, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Bien cuit', 'Saignant'], image_url: '/images/plats/brochette-filet.jpg', image_quadrant: 'quad-full', description: 'Brochette de filet de bœuf tendre marinée et grillée.', display_order: 10 },
+  { id: 11, slug: 'brochettes-merguez', name: 'Brochettes Merguez (x4)', category: 'Grillades', price: 2000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Avec moutarde', 'Avec piment'], image_url: '/images/plats/brochettes-merguez.jpg', image_quadrant: 'quad-full', description: 'Portion de 4 merguez grillées bien dorées.', display_order: 11 },
+  { id: 12, slug: 'alloco', name: 'Alloco doré', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Avec sauce piment', 'Sans piment'], image_url: '/images/plats/alloco.jpg', image_quadrant: 'quad-full', description: 'Bananes plantains mûres frites accompagnées de piment.', display_order: 12 },
+  { id: 13, slug: 'pommes-sautees', name: 'Pommes sautées', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['À l’ail & persil', 'Nature'], image_url: '/images/plats/pommes-sautees.jpg', image_quadrant: 'quad-full', description: 'Pommes de terre sautées à l’ail et fines herbes.', display_order: 13 },
+  { id: 14, slug: 'frites', name: 'Assiette de Frites', category: 'Grillades', price: 1000, availability_mode: 'daily', daily_section: 'grillades', is_available_today: false, stock_status: 'soldout', options_json: ['Ketchup / Mayonnaise', 'Nature'], image_url: '/images/plats/frites.jpg', image_quadrant: 'quad-full', description: 'Frites croustillantes dorées maison.', display_order: 14 },
   { id: 15, slug: 'omelette-gratitude', name: 'Omelette Gratitude', category: 'Plats', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Baveuse', 'Bien cuite'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Omelette signature du Chef richement garnie.', display_order: 15 },
   { id: 16, slug: 'omelette-jambon-fromage', name: 'Omelette jambon fromage', category: 'Plats', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Avec pain baguette', 'Bien cuite'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Omelette moelleuse garnie de jambon et fromage fondant.', display_order: 16 },
   { id: 17, slug: 'omelette-espagnole', name: 'Omelette espagnole chorizo', category: 'Plats', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Au chorizo doux', 'Au chorizo fort'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-br', description: 'Omelette généreuse au chorizo, poivrons et oignons.', display_order: 17 },
@@ -168,7 +168,7 @@ export const INITIAL_DISHES: Dish[] = [
   { id: 47, slug: 'poulet-pane', name: 'Poulet Pané', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Croustillant', 'Avec sauce'], image_url: '/images/plats/poulet-pane.jpg', image_quadrant: 'quad-full', description: 'Poulet entier pané bien croustillant et doré.', display_order: 41 },
   { id: 48, slug: 'poulet-ail', name: 'Poulet à l’Ail', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Bien parfumé', 'Avec piment à part'], image_url: '/images/plats/poulet-ail.jpg', image_quadrant: 'quad-full', description: 'Poulet entier rôti et parfumé à l’ail frais et fines herbes.', display_order: 42 },
   { id: 33, slug: 'poulet-couscous', name: 'Poulet au couscous', category: 'Poulets', price: 5000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Couscous fin & légumes', 'Avec piment à part'], image_url: '/images/plats/poulet-couscous.jpg', image_quadrant: 'quad-full', description: 'Poulet entier servi avec semoule de couscous parfumée.', display_order: 43 },
-  { id: 34, slug: 'mouton-au-four', name: 'Mouton au four', category: 'Grillades', price: 5000, availability_mode: 'order', is_available_today: true, stock_status: 'available', options_json: ['Avec Alloco', 'Avec Frites', 'Avec Pommes sautées', 'Viande seule'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-tl', description: 'Viande de mouton tendre rôtie au four aux herbes.', display_order: 44 },
+  { id: 34, slug: 'mouton-au-four', name: 'Mouton au four', category: 'Grillades', price: 5000, availability_mode: 'order', is_available_today: true, stock_status: 'available', options_json: ['Avec Alloco', 'Avec Frites', 'Avec Pommes sautées', 'Viande seule'], image_url: '/images/plats/mouton-au-four.jpg', image_quadrant: 'quad-full', description: 'Viande de mouton tendre rôtie au four aux herbes.', display_order: 44 },
   { id: 35, slug: 'salade-gratitude', name: 'Salade Gratitude', category: 'Salades', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Sans oignons'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-tr', description: 'Assiette fraîcheur signature La Gratitude richement garnie.', display_order: 45 },
   { id: 49, slug: 'salade-composee-speciale', name: 'Salade Composée', category: 'Salades', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Sans mayonnaise'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-tr', description: 'Salade composée fraîche aux crudités, œufs et assaisonnement.', display_order: 46 },
   { id: 50, slug: 'salade-nicoise', name: 'Salade Niçoise', category: 'Salades', price: 2000, availability_mode: 'always', is_available_today: true, stock_status: 'available', options_json: ['Vinaigrette maison', 'Citron & huile d’olive'], image_url: '/images/dishes_grid_3.jpg', image_quadrant: 'quad-tr', description: 'Salade Niçoise traditionnelle aux légumes croquants, thon et olives.', display_order: 47 },
@@ -360,7 +360,7 @@ export function invalidateMenuHistoryCache() {
   global._menuHistoryCache = undefined;
 }
 
-const CURRENT_SCHEMA_VERSION = 9;
+const CURRENT_SCHEMA_VERSION = 10;
 
 export async function ensureNeonSchema() {
   const sql = getNeonClient();
@@ -506,6 +506,7 @@ export async function ensureNeonSchema() {
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_a_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_b_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_c_v1 BOOLEAN DEFAULT FALSE`;
+      await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS real_images_lot_d_v1 BOOLEAN DEFAULT FALSE`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS open_time VARCHAR(5) DEFAULT '07:00'`;
       await sql`ALTER TABLE restaurant_settings ADD COLUMN IF NOT EXISTS close_time VARCHAR(5) DEFAULT '23:00'`;
 
@@ -533,7 +534,7 @@ export async function ensureNeonSchema() {
       await sql`CREATE INDEX IF NOT EXISTS admin_audit_logs_action_idx ON admin_audit_logs(action, created_at DESC)`;
 
       // Initialisation unique de la galerie photos (ne réinsère jamais les photos si l'admin les supprime ensuite)
-      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1 FROM restaurant_settings WHERE id = 1`;
+      const settingsInitRows = await sql`SELECT daily_menu_date, gallery_initialized, daily_menu_cleanup_v1, menu_split_v1, daily_menu_cleanup_v2, daily_section_v1, real_images_lot_a_v1, real_images_lot_b_v1, real_images_lot_c_v1, real_images_lot_d_v1 FROM restaurant_settings WHERE id = 1`;
       const isGalleryInit = Boolean(settingsInitRows[0]?.gallery_initialized);
       const isDailyCleanupDone = Boolean(settingsInitRows[0]?.daily_menu_cleanup_v1);
       const isMenuSplitDone = Boolean(settingsInitRows[0]?.menu_split_v1);
@@ -542,6 +543,7 @@ export async function ensureNeonSchema() {
       const isRealImagesLotADone = Boolean(settingsInitRows[0]?.real_images_lot_a_v1);
       const isRealImagesLotBDone = Boolean(settingsInitRows[0]?.real_images_lot_b_v1);
       const isRealImagesLotCDone = Boolean(settingsInitRows[0]?.real_images_lot_c_v1);
+      const isRealImagesLotDDone = Boolean(settingsInitRows[0]?.real_images_lot_d_v1);
       if (!isDailyCleanupDone) {
         await sql`
           UPDATE dishes
@@ -757,6 +759,60 @@ export async function ensureNeonSchema() {
              OR (LOWER(name) LIKE '%poulet%' AND LOWER(name) LIKE '%couscous%')
         `;
         await sql`UPDATE restaurant_settings SET real_images_lot_c_v1 = TRUE WHERE id = 1`;
+        global._dishesCache = undefined;
+      }
+      if (!isRealImagesLotDDone) {
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/brochettes-kaya.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'brochettes-kaya'
+             OR LOWER(name) LIKE '%brochette%kaya%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/brochette-filet.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'brochette-filet'
+             OR LOWER(name) LIKE '%brochette%filet%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/brochettes-merguez.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'brochettes-merguez'
+             OR LOWER(name) LIKE '%merguez%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/alloco.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'alloco'
+             OR LOWER(name) LIKE '%alloco%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/pommes-sautees.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'pommes-sautees'
+             OR LOWER(name) LIKE '%pommes saut%'
+             OR LOWER(name) LIKE '%pomme%saut%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/frites.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'frites'
+             OR LOWER(name) LIKE '%frite%'
+        `;
+        await sql`
+          UPDATE dishes
+          SET image_url = '/images/plats/mouton-au-four.jpg',
+              image_quadrant = 'quad-full'
+          WHERE slug = 'mouton-au-four'
+             OR LOWER(name) LIKE '%mouton au four%'
+        `;
+        await sql`UPDATE restaurant_settings SET real_images_lot_d_v1 = TRUE WHERE id = 1`;
         global._dishesCache = undefined;
       }
       if (!isGalleryInit) {
