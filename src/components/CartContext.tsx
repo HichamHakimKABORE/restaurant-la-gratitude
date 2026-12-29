@@ -66,8 +66,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [modalDish, setModalDish] = useState<Dish | null>(null);
   const [selectedOpt, setSelectedOpt] = useState<string>('');
   const [modalQty, setModalQty] = useState<number>(1);
-  const [selectionList, setSelectionList] = useState<CartItem[]>([]);
-  const [selectionExpanded, setSelectionExpanded] = useState<boolean>(false);
   const lastLocalWriteRef = useRef<number>(0);
   const lastFetchAtRef = useRef<number>(0);
   const dishesCacheHydratedRef = useRef<boolean>(false);
@@ -229,98 +227,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const activeWhatsApp = activeLocation.whatsapp;
 
-  const addCurrentDishToSelection = (dish: Dish, opt: string, qty: number) => {
-    const key = `${dish.id}::${opt || ''}`;
-    setSelectionList(prev => {
-      const existing = prev.find(item => item.cartKey === key);
-      if (existing) {
-        return prev.map(item =>
-          item.cartKey === key ? { ...item, qty: item.qty + qty } : item
-        );
-      }
-      return [...prev, { ...dish, cartKey: key, selectedOption: opt, qty }];
-    });
-    setModalDish(null);
-    showToast(`${qty}x ${dish.name} ajouté à votre sélection d’appel !`);
-  };
-
-  const updateSelectionQty = (cartKey: string, delta: number) => {
-    setSelectionList(prev => {
-      const next = prev
-        .map(item => (item.cartKey === cartKey ? { ...item, qty: item.qty + delta } : item))
-        .filter(item => item.qty > 0);
-      if (next.length === 0) setSelectionExpanded(false);
-      return next;
-    });
-  };
-
-  const removeSelectionItem = (cartKey: string) => {
-    setSelectionList(prev => {
-      const next = prev.filter(item => item.cartKey !== cartKey);
-      if (next.length === 0) setSelectionExpanded(false);
-      return next;
-    });
-  };
-
-  const clearSelectionList = () => {
-    setSelectionList([]);
-    setSelectionExpanded(false);
-  };
-
   const getWhatsAppDirectUrl = (dish: Dish, opt: string, qty: number) => {
     const modeLabel =
       dish.availability_mode === 'daily'
         ? 'Menu du Jour'
         : 'Plat sur Commande';
-    const itemsToSend: Array<{ name: string; opt?: string; qty: number; price: number; mode: string }> = [
-      ...selectionList.map(it => ({
-        name: it.name,
-        opt: it.selectedOption,
-        qty: it.qty,
-        price: it.price,
-        mode: it.availability_mode === 'daily' ? 'Menu du Jour' : 'Plat sur Commande'
-      })),
-      {
-        name: dish.name,
-        opt,
-        qty,
-        price: dish.price,
-        mode: modeLabel
-      }
-    ];
-    const grandTotal = itemsToSend.reduce((acc, it) => acc + it.price * it.qty, 0);
     const lines = [
       `Bonjour *${activeLocation.label}*,`,
       `Je souhaite commander :`,
-      ...itemsToSend.map(
-        it =>
-          `- *${it.qty}x ${it.name}*${it.opt ? ` (${it.opt})` : ''} — ${formatCFA(it.price * it.qty)} [${it.mode}]`
-      ),
-      `*Total estimé : ${formatCFA(grandTotal)}*`,
+      `- *${qty}x ${dish.name}*${opt ? ` (${opt})` : ''} — ${formatCFA(dish.price * qty)} [${modeLabel}]`,
+      `*Total estimé : ${formatCFA(dish.price * qty)}*`,
       `Merci de me confirmer la disponibilité.`
     ];
     return `https://wa.me/${activeWhatsApp}?text=${encodeURIComponent(lines.join('\n'))}`;
   };
-
-  const getSelectionOnlyWhatsAppUrl = () => {
-    const grandTotal = selectionList.reduce((acc, it) => acc + it.price * it.qty, 0);
-    const lines = [
-      `Bonjour *${activeLocation.label}*,`,
-      `Je souhaite commander :`,
-      ...selectionList.map(
-        it =>
-          `- *${it.qty}x ${it.name}*${it.selectedOption ? ` (${it.selectedOption})` : ''} — ${formatCFA(it.price * it.qty)} [${
-            it.availability_mode === 'daily' ? 'Menu du Jour' : 'Plat sur Commande'
-          }]`
-      ),
-      `*Total estimé : ${formatCFA(grandTotal)}*`,
-      `Merci de me confirmer la disponibilité.`
-    ];
-    return `https://wa.me/${activeWhatsApp}?text=${encodeURIComponent(lines.join('\n'))}`;
-  };
-
-  const selectionTotalItems = selectionList.reduce((acc, it) => acc + it.qty, 0);
-  const selectionTotalPrice = selectionList.reduce((acc, it) => acc + it.price * it.qty, 0);
 
   return (
     <CartContext.Provider
@@ -341,7 +261,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
 
-      {/* TOAST NOTIFICATION (en haut pour ne jamais masquer la barre multi-plats ni la barre de navigation) */}
+      {/* TOAST NOTIFICATION */}
       {toast && (
         <div
           role="status"
@@ -349,120 +269,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           className="fixed top-[66px] sm:top-[82px] left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-[100000] bg-[#16a34a] text-white px-4 py-2.5 rounded-xl shadow-2xl font-bold text-xs border border-white/20 text-center sm:text-left pointer-events-none"
         >
           {toast}
-        </div>
-      )}
-
-      {/* BARRE FLOTTANTE DE SÉLECTION MULTI-PLATS (Visible quand le client a retenu des plats et fermé la fenêtre) */}
-      {!modalDish && selectionList.length > 0 && (
-        <div className="fixed bottom-[58px] sm:bottom-[64px] left-2 right-2 z-[90] max-w-xl mx-auto bg-gradient-to-r from-[#2b1810] via-[#431407] to-[#2b1810] text-white border-2 border-[#eab308] rounded-2xl p-2.5 sm:p-3 shadow-2xl space-y-2 print:hidden">
-          {selectionExpanded && (
-            <div className="bg-black/35 rounded-xl p-2 space-y-1.5 max-h-44 overflow-y-auto border border-amber-400/30">
-              {selectionList.map(item => (
-                <div key={item.cartKey} className="flex items-center justify-between gap-2 text-xs">
-                  <div className="min-w-0 flex-1">
-                    <span className="font-bold text-white truncate block">
-                      {item.name}
-                      {item.selectedOption ? ` (${item.selectedOption})` : ''}
-                    </span>
-                    <span className="text-[10px] text-amber-200">
-                      {formatCFA(item.price * item.qty)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      aria-label={`Diminuer ${item.name}`}
-                      onClick={() => updateSelectionQty(item.cartKey, -1)}
-                      className="touch-manipulation w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 font-extrabold text-white flex items-center justify-center"
-                      title="Diminuer la quantité"
-                    >
-                      −
-                    </button>
-                    <span className="font-extrabold w-5 text-center text-xs">{item.qty}</span>
-                    <button
-                      type="button"
-                      aria-label={`Augmenter ${item.name}`}
-                      onClick={() => updateSelectionQty(item.cartKey, 1)}
-                      className="touch-manipulation w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 font-extrabold text-white flex items-center justify-center"
-                      title="Augmenter la quantité"
-                    >
-                      +
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Retirer ${item.name}`}
-                      onClick={() => removeSelectionItem(item.cartKey)}
-                      className="touch-manipulation w-6 h-6 rounded-lg bg-rose-600/80 hover:bg-rose-600 active:scale-95 text-white flex items-center justify-center ml-0.5"
-                      title="Retirer ce plat"
-                    >
-                      <CloseIcon className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2 py-0.5 rounded-full bg-[#eab308] text-[#2b1810] font-extrabold text-[11px] whitespace-nowrap">
-                  {selectionTotalItems} {selectionTotalItems > 1 ? 'plats choisis' : 'plat choisi'}
-                </span>
-                <span className="font-extrabold text-xs sm:text-sm text-[#facc15] whitespace-nowrap">
-                  {formatCFA(selectionTotalPrice)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSelectionExpanded(v => !v)}
-                  className="touch-manipulation text-[10px] text-amber-200 hover:text-white underline font-bold"
-                >
-                  {selectionExpanded ? 'Masquer' : 'Modifier'}
-                </button>
-                <button
-                  type="button"
-                  onClick={clearSelectionList}
-                  className="touch-manipulation text-[10px] text-rose-300 hover:text-rose-200 underline"
-                >
-                  Vider
-                </button>
-              </div>
-              {!selectionExpanded && (
-                <p className="text-[11px] text-amber-100 truncate mt-0.5">
-                  {selectionList.map(it => `${it.qty}x ${it.name}`).join(' + ')}
-                </p>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() =>
-                  setPreferredSite(preferredSite === 'zagtouli' ? 'gounghin' : 'zagtouli')
-                }
-                className="touch-manipulation px-2 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-200 border border-amber-400/40 font-extrabold text-[10px] sm:text-xs whitespace-nowrap transition"
-                title="Changer de restaurant"
-              >
-                {activeLocation.name} ⇄
-              </button>
-              <a
-                href={getSelectionOnlyWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="touch-manipulation px-3 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] active:scale-95 text-white font-extrabold text-xs shadow inline-flex items-center gap-1.5 whitespace-nowrap transition"
-              >
-                <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
-                <span>WhatsApp</span>
-              </a>
-              <a
-                href={toTelHref(activeLocation.phone)}
-                className="touch-manipulation px-3 py-2 rounded-xl bg-[#881313] hover:bg-[#a81c1c] active:scale-95 text-white font-extrabold text-xs shadow inline-flex items-center gap-1.5 whitespace-nowrap transition"
-              >
-                <PhoneIcon className="w-3.5 h-3.5 shrink-0" />
-                <span>Appeler</span>
-              </a>
-            </div>
-          </div>
         </div>
       )}
 
@@ -604,9 +410,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                   </p>
                 ))}
 
-              {/* Quantité + action discrète "+ Liste" (remplace l'ancien gros bouton du bas) */}
-              <div className="flex items-center justify-between gap-2 bg-[#fdf5e8] px-2.5 py-1.5 rounded-xl border border-[#dec6a7] text-xs">
-                <div className="flex items-center gap-2 min-w-0">
+              {/* Quantité et total estimé */}
+              <div className="flex items-center justify-between gap-2 bg-[#fdf5e8] px-3 py-1.5 rounded-xl border border-[#dec6a7] text-xs">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     aria-label="Diminuer la quantité"
@@ -615,7 +421,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                   >
                     −
                   </button>
-                  <span className="font-extrabold text-sm w-4 text-center">{modalQty}</span>
+                  <span className="font-extrabold text-sm w-5 text-center">{modalQty}</span>
                   <button
                     type="button"
                     aria-label="Augmenter la quantité"
@@ -624,56 +430,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                   >
                     +
                   </button>
-                  <span className="font-extrabold text-xs sm:text-sm text-[#881313] whitespace-nowrap">
-                    {formatCFA(modalDish.price * modalQty)}
-                  </span>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => addCurrentDishToSelection(modalDish, selectedOpt, modalQty)}
-                  className="touch-manipulation px-2.5 py-1.5 rounded-lg bg-amber-200/90 hover:bg-amber-300 active:scale-95 text-[#2b1810] border border-amber-400 font-extrabold text-[11px] whitespace-nowrap shrink-0 transition"
-                  title="Retenir ce plat et continuer à en choisir d'autres"
-                >
-                  + Liste
-                </button>
+                <span className="font-extrabold text-sm text-[#881313] whitespace-nowrap">
+                  Total : {formatCFA(modalDish.price * modalQty)}
+                </span>
               </div>
-
-              {/* Liste des autres plats déjà retenus par le client (si multi-plats) */}
-              {selectionList.length > 0 && (
-                <div className="bg-amber-50 border border-amber-300 rounded-xl p-2 space-y-1 text-[11px] max-h-24 overflow-y-auto">
-                  <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-[#881313]">
-                      Déjà retenus ({selectionList.length}) :
-                    </span>
-                    <button
-                      type="button"
-                      onClick={clearSelectionList}
-                      className="text-[10px] font-bold text-rose-700 underline"
-                    >
-                      Vider
-                    </button>
-                  </div>
-                  {selectionList.map(item => (
-                    <div key={item.cartKey} className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="truncate font-semibold">
-                        {item.qty}x {item.name} {item.selectedOption ? `(${item.selectedOption})` : ''}
-                      </span>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="font-bold text-[#881313]">{formatCFA(item.price * item.qty)}</span>
-                        <button
-                          type="button"
-                          aria-label={`Retirer ${item.name}`}
-                          onClick={() => removeSelectionItem(item.cartKey)}
-                          className="text-rose-600 font-bold"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
 
               {/* Choix de la localité + commande directe (WhatsApp et appel pour le site choisi) */}
               <div className="space-y-2 pt-1.5 border-t border-stone-200">
