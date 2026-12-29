@@ -12,6 +12,7 @@ import {
   type RestaurantLocation
 } from '@/data/locations';
 import { hasSelectableDishOptions } from '@/lib/dish-options';
+import { useBodyScrollLock } from '@/lib/use-body-scroll-lock';
 
 export interface CartItem extends Dish {
   cartKey: string;
@@ -199,20 +200,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  useBodyScrollLock(Boolean(modalDish));
+
   useEffect(() => {
     if (!modalDish) return;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setModalDish(null);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [modalDish]);
@@ -345,9 +341,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
 
-      {/* TOAST NOTIFICATION */}
+      {/* TOAST NOTIFICATION (en haut pour ne jamais masquer la barre multi-plats ni la barre de navigation) */}
       {toast && (
-        <div className="fixed bottom-20 sm:bottom-6 right-4 z-[100000] bg-[#16a34a] text-white px-4 py-2.5 rounded-xl shadow-2xl font-bold text-xs border border-white/20">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-[66px] sm:top-[82px] left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-[100000] bg-[#16a34a] text-white px-4 py-2.5 rounded-xl shadow-2xl font-bold text-xs border border-white/20 text-center sm:text-left pointer-events-none"
+        >
           {toast}
         </div>
       )}
@@ -471,6 +471,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         <div
           className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 backdrop-blur-sm p-2.5 sm:p-4 overscroll-none"
           onClick={() => setModalDish(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Commander ${modalDish.name}`}
         >
           <div
             className="bg-[#fffcf7] text-[#2b1810] border-2 border-[#881313] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl max-h-[92vh] overflow-y-auto"

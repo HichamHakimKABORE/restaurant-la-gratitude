@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { type GalleryImage } from '@/lib/db';
 import { safeCssImageUrl } from '@/lib/validation';
 import { CameraIcon, CloseIcon } from './Icons';
+import { useBodyScrollLock } from '@/lib/use-body-scroll-lock';
 
 const GALLERY_MEMORY_TTL_MS = 60_000;
 const GALLERY_BG_REFRESH_MS = 120_000;
@@ -97,20 +98,15 @@ export default function RestaurantGallerySlider() {
     };
   }, []);
 
+  useBodyScrollLock(Boolean(selectedImage));
+
   useEffect(() => {
     if (!selectedImage) return;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedImage(null);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [selectedImage]);
@@ -179,6 +175,9 @@ export default function RestaurantGallerySlider() {
           <div
             className="fixed inset-0 z-[99999] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overscroll-none touch-none"
             onClick={() => setSelectedImage(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedImage.title || 'Photo du restaurant'}
           >
             <div
               className="relative max-w-2xl w-full bg-[#fffcf7] rounded-2xl overflow-hidden border-2 border-[#eab308] shadow-2xl"

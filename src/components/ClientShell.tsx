@@ -7,6 +7,7 @@ import { ChefHatIcon, StarIcon, ThumbUpIcon, HeartIcon, WhatsAppIcon, MapPinIcon
 import RestaurantGallerySlider from './RestaurantGallerySlider';
 import { useCart } from './CartContext';
 import { toTelHref } from '@/lib/phone';
+import { useBodyScrollLock } from '@/lib/use-body-scroll-lock';
 
 export default function ClientShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -18,6 +19,17 @@ export default function ClientShell({ children }: { children: React.ReactNode })
   useEffect(() => {
     setPendingPath(null);
   }, [pathname]);
+
+  useBodyScrollLock(Boolean(contactMenuMode));
+
+  useEffect(() => {
+    if (!contactMenuMode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setContactMenuMode(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [contactMenuMode]);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f7efe4] text-[#2b1810] relative overflow-x-hidden pb-16 print:pb-0">
