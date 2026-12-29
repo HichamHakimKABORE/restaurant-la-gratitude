@@ -242,6 +242,7 @@ export type ImageValidationResult =
 /**
  * N'accepte que :
  * - une image du site (/images/...) sans caractères dangereux ;
+ * - une image hébergée sur Vercel Blob (https://*.public.blob.vercel-storage.com/...) ;
  * - une vraie image Base64 (jpeg, png, webp, gif) de taille raisonnable.
  */
 export function validateImageSource(value: unknown): ImageValidationResult {
@@ -262,6 +263,26 @@ export function validateImageSource(value: unknown): ImageValidationResult {
       return { ok: false, error: 'Chemin d’image invalide.' };
     }
     return { ok: true, value: v };
+  }
+
+  if (v.startsWith('https://')) {
+    if (v.length > 500 || /['"()\\\s]/.test(v)) {
+      return { ok: false, error: 'URL d’image invalide.' };
+    }
+    try {
+      const parsed = new URL(v);
+      if (
+        parsed.protocol === 'https:' &&
+        parsed.hostname.endsWith('.public.blob.vercel-storage.com') &&
+        !parsed.username &&
+        !parsed.password
+      ) {
+        return { ok: true, value: v };
+      }
+    } catch {
+      return { ok: false, error: 'URL d’image invalide.' };
+    }
+    return { ok: false, error: 'Domaine d’image externe non autorisé.' };
   }
 
   if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v)) {

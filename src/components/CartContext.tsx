@@ -119,7 +119,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     refreshDishes();
 
-    // Rafraîchissement automatique silencieux quand le client revient sur l'onglet ou toutes les 30 secondes
+    // Rafraîchissement automatique silencieux quand le client revient sur l'onglet ou toutes les 60 secondes
     const onVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible') {
         refreshDishes();
@@ -131,7 +131,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
         refreshDishes();
       }
-    }, 30000);
+    }, 60000);
 
     // Chargement des paramètres dynamiques du restaurant (/api/settings)
     fetch('/api/settings', { cache: 'no-store' })

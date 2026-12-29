@@ -7,7 +7,7 @@ import AdminShell from '@/components/AdminShell';
 import { CameraIcon, CloseIcon, PencilIcon, CheckIcon, StarIcon } from '@/components/Icons';
 import { useCart } from '@/components/CartContext';
 import { type GalleryImage } from '@/lib/db';
-import { compressImageFileToBase64 } from '@/lib/client-image';
+import { uploadImageToBlob, UploadImageError } from '@/lib/client-image';
 import { safeCssImageUrl } from '@/lib/validation';
 import { invalidateClientGalleryCache } from '@/components/RestaurantGallerySlider';
 
@@ -29,7 +29,16 @@ export default function AdminGaleriePage() {
   const [loadingGallery, setLoadingGallery] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [newTitle, setNewTitle] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewData, setPreviewData] = useState<string>('');
+
+  const clearSelectedPhoto = () => {
+    if (previewData.startsWith('blob:')) {
+      URL.revokeObjectURL(previewData);
+    }
+    setSelectedFile(null);
+    setPreviewData('');
+  };
 
   const [editingImage, setEditingImage] = useState<GalleryImage | null>(null);
   const [editTitle, setEditTitle] = useState('');
@@ -113,36 +122,47 @@ export default function AdminGaleriePage() {
     };
   }, [editingImage]);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    try {
-      showToast('Traitement de la photo...');
-      const b64 = await compressImageFileToBase64(file, 760);
-      setPreviewData(b64);
-      showToast('Photo prête à être publiée !');
-    } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : 'Erreur lors du traitement de la photo');
+    if (!file.type || !file.type.startsWith('image/')) {
+      showToast('Format non supporté. Sélectionnez une image (JPG, PNG, WEBP).');
+      return;
     }
+    if (file.size > 15 * 1024 * 1024) {
+      showToast('Fichier trop lourd (maximum 15 Mo avant compression).');
+      return;
+    }
+    if (previewData.startsWith('blob:')) {
+      URL.revokeObjectURL(previewData);
+    }
+    setSelectedFile(file);
+    setPreviewData(URL.createObjectURL(file));
+    showToast('Photo prête à être publiée !');
   };
 
   const handleAddImage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!previewData) {
+    if (!selectedFile) {
       showToast('Veuillez sélectionner une photo.');
       return;
     }
 
     setUploading(true);
     try {
+      showToast('Compression et envoi de la photo...');
+      const uploadedUrl = await uploadImageToBlob(selectedFile, {
+        folder: 'gallery',
+        maxDim: 1200
+      });
       const titleToSave = newTitle.trim() || 'Restaurant La Gratitude — Zagtouli';
       const res = await fetch('/api/gallery', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title: titleToSave,
-          image_url: previewData,
+          image_url: uploadedUrl,
           display_order: 10
         })
       });
@@ -163,18 +183,23 @@ export default function AdminGaleriePage() {
           {
             id: Date.now(),
             title: titleToSave,
-            image_url: previewData,
+            image_url: uploadedUrl,
             display_order: 10
           },
           ...images
         ];
         syncGalleryCache(next);
       }
-      setPreviewData('');
+      clearSelectedPhoto();
       setNewTitle('');
       showToast('Photo ajoutée avec succès au carrousel du restaurant !');
-    } catch {
-      showToast('Erreur lors de l’envoi de la photo.');
+    } catch (err: unknown) {
+      if (err instanceof UploadImageError && err.status === 401) {
+        showToast('Session expirée. Veuillez vous reconnecter.');
+        router.push('/admin/login');
+        return;
+      }
+      showToast(err instanceof Error ? err.message : 'Erreur lors de l’envoi de la photo.');
     } finally {
       setUploading(false);
     }
@@ -396,7 +421,7 @@ export default function AdminGaleriePage() {
                 />
                 <button
                   type="button"
-                  onClick={() => setPreviewData('')}
+                  onClick={clearSelectedPhoto}
                   className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white flex items-center justify-center font-bold"
                 >
                   <CloseIcon className="w-4 h-4" />

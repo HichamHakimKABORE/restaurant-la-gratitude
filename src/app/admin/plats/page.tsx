@@ -7,7 +7,7 @@ import AdminShell from '@/components/AdminShell';
 import { formatCFA, useCart } from '@/components/CartContext';
 import { CameraIcon, CloseIcon, PencilIcon } from '@/components/Icons';
 import { matchesDishSearch, type Dish } from '@/lib/db';
-import { compressImageFileToBase64 } from '@/lib/client-image';
+import { uploadImageToBlob, UploadImageError } from '@/lib/client-image';
 import { safeCssImageUrl } from '@/lib/validation';
 
 export default function AdminPlatsPage() {
@@ -24,8 +24,17 @@ export default function AdminPlatsPage() {
   const [newOptions, setNewOptions] = useState('Simple, Avec piment');
   const [newDescription, setNewDescription] = useState('');
   const [newDisplayOrder, setNewDisplayOrder] = useState('10');
-  const [newPhotoData, setNewPhotoData] = useState<string>('');
+  const [newPhotoFile, setNewPhotoFile] = useState<File | null>(null);
+  const [newPhotoPreview, setNewPhotoPreview] = useState<string>('');
   const [mounted, setMounted] = useState(false);
+
+  const clearSelectedModalPhoto = () => {
+    if (newPhotoPreview.startsWith('blob:')) {
+      URL.revokeObjectURL(newPhotoPreview);
+    }
+    setNewPhotoFile(null);
+    setNewPhotoPreview('');
+  };
   const [savingDish, setSavingDish] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [uploadingDishId, setUploadingDishId] = useState<number | null>(null);
@@ -111,13 +120,17 @@ export default function AdminPlatsPage() {
     setUploadingDishId(dish.id);
     try {
       showToast('Compression et envoi de la photo...');
-      const base64 = await compressImageFileToBase64(file, 560);
+      const uploadedUrl = await uploadImageToBlob(file, {
+        folder: 'dishes',
+        slug: dish.slug || dish.name,
+        maxDim: 960
+      });
       const res = await fetch('/api/dishes', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           id: dish.id,
-          image_url: base64,
+          image_url: uploadedUrl,
           image_quadrant: 'quad-full'
         })
       });
@@ -134,6 +147,11 @@ export default function AdminPlatsPage() {
       if (data.dishes) setDishes(data.dishes);
       showToast(`Photo de "${dish.name}" mise à jour !`);
     } catch (e: unknown) {
+      if (e instanceof UploadImageError && e.status === 401) {
+        showToast('Session expirée. Veuillez vous reconnecter.');
+        router.push('/admin/login');
+        return;
+      }
       const msg = e instanceof Error ? e.message : 'Erreur lors du chargement de la photo';
       showToast(msg);
     } finally {
@@ -175,7 +193,7 @@ export default function AdminPlatsPage() {
     setNewOptions('Simple, Avec piment');
     setNewDescription('');
     setNewDisplayOrder('10');
-    setNewPhotoData('');
+    clearSelectedModalPhoto();
     setAddModalOpen(true);
   };
 
@@ -190,7 +208,7 @@ export default function AdminPlatsPage() {
     );
     setNewDescription(dish.description || '');
     setNewDisplayOrder(String(dish.display_order ?? 10));
-    setNewPhotoData('');
+    clearSelectedModalPhoto();
     setAddModalOpen(true);
   };
 
@@ -204,6 +222,16 @@ export default function AdminPlatsPage() {
 
     setSavingDish(true);
     try {
+      let uploadedImageUrl = '';
+      if (newPhotoFile) {
+        showToast('Envoi de la photo vers le stockage...');
+        uploadedImageUrl = await uploadImageToBlob(newPhotoFile, {
+          folder: 'dishes',
+          slug: editingDish?.slug || newName,
+          maxDim: 960
+        });
+      }
+
       if (editingDish) {
         const res = await fetch('/api/dishes', {
           method: 'PATCH',
@@ -217,8 +245,8 @@ export default function AdminPlatsPage() {
             display_order: Number(newDisplayOrder || 10),
             options_json: optsArray,
             description: newDescription,
-            ...(newPhotoData
-              ? { image_url: newPhotoData, image_quadrant: 'quad-full' }
+            ...(uploadedImageUrl
+              ? { image_url: uploadedImageUrl, image_quadrant: 'quad-full' }
               : {})
           })
         });
@@ -233,6 +261,7 @@ export default function AdminPlatsPage() {
           return;
         }
         if (data.dishes) setDishes(data.dishes);
+        clearSelectedModalPhoto();
         setAddModalOpen(false);
         setEditingDish(null);
         showToast(`Plat "${newName}" modifié avec succès !`);
@@ -250,8 +279,8 @@ export default function AdminPlatsPage() {
           display_order: Number(newDisplayOrder || 10),
           options_json: optsArray,
           description: newDescription,
-          image_url: newPhotoData || '/images/dishes_grid_1.jpg',
-          image_quadrant: newPhotoData ? 'quad-full' : 'quad-tl'
+          image_url: uploadedImageUrl || '/images/dishes_grid_1.jpg',
+          image_quadrant: uploadedImageUrl ? 'quad-full' : 'quad-tl'
         })
       });
       if (res.status === 401) {
@@ -266,11 +295,16 @@ export default function AdminPlatsPage() {
       }
       if (data.dishes) setDishes(data.dishes);
       setNewName('');
-      setNewPhotoData('');
+      clearSelectedModalPhoto();
       setAddModalOpen(false);
       showToast('Nouveau plat ajouté !');
-    } catch {
-      showToast('Erreur réseau lors de l’enregistrement.');
+    } catch (err: unknown) {
+      if (err instanceof UploadImageError && err.status === 401) {
+        showToast('Session expirée. Veuillez vous reconnecter.');
+        router.push('/admin/login');
+        return;
+      }
+      showToast(err instanceof Error ? err.message : 'Erreur réseau lors de l’enregistrement.');
     } finally {
       setSavingDish(false);
     }
@@ -389,16 +423,16 @@ export default function AdminPlatsPage() {
             </label>
             <div className="flex items-center gap-3">
               {/* Aperçu de la nouvelle photo ou de la photo actuelle du plat */}
-              {newPhotoData ? (
+              {newPhotoPreview ? (
                 <div className="relative shrink-0">
                   <img
-                    src={newPhotoData}
+                    src={newPhotoPreview}
                     alt="Nouvel aperçu"
                     className="w-16 h-16 rounded-xl object-cover border-2 border-[#16a34a]"
                   />
                   <button
                     type="button"
-                    onClick={() => setNewPhotoData('')}
+                    onClick={clearSelectedModalPhoto}
                     className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow"
                     title="Retirer la nouvelle photo"
                   >
@@ -416,20 +450,25 @@ export default function AdminPlatsPage() {
 
               <input
                 type="file"
-                accept="image/*"
-                onChange={async e => {
+                accept="image/jpeg,image/png,image/webp"
+                onChange={e => {
                   const file = e.target.files?.[0];
                   e.target.value = '';
-                  if (file) {
-                    try {
-                      showToast('Compression de la photo...');
-                      const b64 = await compressImageFileToBase64(file, 560);
-                      setNewPhotoData(b64);
-                      showToast('Photo prête à être enregistrée !');
-                    } catch (err: unknown) {
-                      showToast(err instanceof Error ? err.message : 'Format de photo non supporté.');
-                    }
+                  if (!file) return;
+                  if (!file.type || !file.type.startsWith('image/')) {
+                    showToast('Format non supporté. Sélectionnez une image (JPG, PNG, WEBP).');
+                    return;
                   }
+                  if (file.size > 15 * 1024 * 1024) {
+                    showToast('Fichier trop lourd (maximum 15 Mo avant compression).');
+                    return;
+                  }
+                  if (newPhotoPreview.startsWith('blob:')) {
+                    URL.revokeObjectURL(newPhotoPreview);
+                  }
+                  setNewPhotoFile(file);
+                  setNewPhotoPreview(URL.createObjectURL(file));
+                  showToast('Photo sélectionnée. Elle sera envoyée à l’enregistrement.');
                 }}
                 className="w-full text-xs"
               />
@@ -578,6 +617,14 @@ export default function AdminPlatsPage() {
                     <span className="font-extrabold text-xs text-[#881313] whitespace-nowrap">
                       {formatCFA(dish.price)}
                     </span>
+                    {dish.image_url?.startsWith('data:') && (
+                      <span
+                        className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 font-bold text-[10px] whitespace-nowrap"
+                        title="Cette image est encore stockée dans la base de données. Cliquez sur la miniature pour la remplacer par une version légère."
+                      >
+                        Photo lourde
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
