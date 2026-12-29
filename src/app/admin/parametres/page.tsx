@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AdminShell from '@/components/AdminShell';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { useCart } from '@/components/CartContext';
 import { QrCodeIcon } from '@/components/Icons';
 
@@ -30,17 +31,17 @@ export default function AdminParametresPage() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loggingOutAll, setLoggingOutAll] = useState(false);
+  const [confirmLogoutAllOpen, setConfirmLogoutAllOpen] = useState(false);
+  const [confirmCredsChangeOpen, setConfirmCredsChangeOpen] = useState(false);
   const { showToast, setSettings } = useCart();
 
-  const handleLogoutAllDevices = async () => {
+  const handleLogoutAllDevices = () => {
     if (loggingOutAll) return;
-    if (
-      !confirm(
-        'Voulez-vous vraiment déconnecter tous les appareils connectés à l’espace Administrateur ?'
-      )
-    ) {
-      return;
-    }
+    setConfirmLogoutAllOpen(true);
+  };
+
+  const confirmLogoutAllDevices = async () => {
+    if (loggingOutAll) return;
     setLoggingOutAll(true);
     try {
       const res = await fetch('/api/auth', {
@@ -50,14 +51,17 @@ export default function AdminParametresPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
+        setConfirmLogoutAllOpen(false);
         showToast('Session expirée. Veuillez vous reconnecter.');
         router.push('/admin/login');
         return;
       }
       if (!res.ok) {
+        setConfirmLogoutAllOpen(false);
         showToast(data.error || 'Impossible de déconnecter les autres appareils.');
         return;
       }
+      setConfirmLogoutAllOpen(false);
       localStorage.setItem('admin_logged_out', 'true');
       try {
         sessionStorage.removeItem('gratitude_gallery_cache_v2');
@@ -66,6 +70,7 @@ export default function AdminParametresPage() {
       showToast('Tous les appareils ont été déconnectés.');
       router.push('/admin/login');
     } catch {
+      setConfirmLogoutAllOpen(false);
       showToast('Erreur réseau lors de la déconnexion globale.');
     } finally {
       setLoggingOutAll(false);
@@ -138,6 +143,17 @@ export default function AdminParametresPage() {
       return;
     }
 
+    if (hasEmail && hasPwd) {
+      setConfirmCredsChangeOpen(true);
+      return;
+    }
+
+    await performSaveSettings();
+  };
+
+  const performSaveSettings = async () => {
+    const hasEmail = newAdminEmail.trim().length > 0;
+    const hasPwd = newAdminPassword.trim().length > 0;
     setSaving(true);
     try {
 
@@ -189,6 +205,7 @@ export default function AdminParametresPage() {
       showToast('Erreur réseau lors de la sauvegarde.');
     } finally {
       setSaving(false);
+      setConfirmCredsChangeOpen(false);
     }
   };
 
@@ -438,6 +455,30 @@ export default function AdminParametresPage() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmLogoutAllOpen}
+        title="Déconnecter tous les appareils ?"
+        message="Voulez-vous vraiment fermer toutes les sessions Administrateur ouvertes (téléphones, tablettes et ordinateurs) ? Vous devrez vous reconnecter."
+        confirmLabel="Oui, déconnecter"
+        cancelLabel="Non, annuler"
+        tone="danger"
+        busy={loggingOutAll}
+        onConfirm={confirmLogoutAllDevices}
+        onCancel={() => setConfirmLogoutAllOpen(false)}
+      />
+
+      <ConfirmDialog
+        open={confirmCredsChangeOpen}
+        title="Modifier vos identifiants Admin ?"
+        message="Voulez-vous vraiment remplacer votre identifiant et votre mot de passe Administrateur ? Notez-les bien avant de confirmer : toutes les autres sessions seront fermées."
+        confirmLabel="Oui, modifier"
+        cancelLabel="Non, annuler"
+        tone="warning"
+        busy={saving}
+        onConfirm={performSaveSettings}
+        onCancel={() => setConfirmCredsChangeOpen(false)}
+      />
     </AdminShell>
   );
 }

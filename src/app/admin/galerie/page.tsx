@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import AdminShell from '@/components/AdminShell';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { CameraIcon, CloseIcon, PencilIcon, CheckIcon, StarIcon } from '@/components/Icons';
 import { useCart } from '@/components/CartContext';
 import { type GalleryImage } from '@/lib/db';
@@ -44,6 +45,7 @@ export default function AdminGaleriePage() {
   const [editTitle, setEditTitle] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
   const [busyImageId, setBusyImageId] = useState<number | null>(null);
+  const [pendingDeleteImage, setPendingDeleteImage] = useState<{ id: number; title: string } | null>(null);
   const reorderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reorderSeqRef = useRef(0);
   const lastSavedImagesRef = useRef<GalleryImage[] | null>(null);
@@ -206,9 +208,14 @@ export default function AdminGaleriePage() {
     }
   };
 
-  const handleDelete = async (id: number, title: string) => {
+  const handleDelete = (id: number, title: string) => {
     if (busyImageId !== null) return;
-    if (!confirm(`Supprimer définitivement cette photo ("${title}") ?`)) return;
+    setPendingDeleteImage({ id, title });
+  };
+
+  const confirmDeleteImage = async () => {
+    if (!pendingDeleteImage || busyImageId !== null) return;
+    const { id } = pendingDeleteImage;
     setBusyImageId(id);
     const prevImages = images;
     const optimistic = images.filter(img => img.id !== id);
@@ -217,6 +224,7 @@ export default function AdminGaleriePage() {
       const res = await fetch(`/api/gallery?id=${id}`, { method: 'DELETE' });
       if (res.status === 401) {
         syncGalleryCache(prevImages);
+        setPendingDeleteImage(null);
         showToast('Session expirée. Veuillez vous reconnecter.');
         router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
@@ -224,15 +232,18 @@ export default function AdminGaleriePage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         syncGalleryCache(prevImages);
+        setPendingDeleteImage(null);
         showToast(data.error || 'Suppression impossible.');
         return;
       }
       if (Array.isArray(data.images)) {
         syncGalleryCache(data.images);
       }
+      setPendingDeleteImage(null);
       showToast('Photo retirée définitivement de la galerie');
     } catch {
       syncGalleryCache(prevImages);
+      setPendingDeleteImage(null);
       showToast('Erreur lors de la suppression');
     } finally {
       setBusyImageId(null);
@@ -517,6 +528,11 @@ export default function AdminGaleriePage() {
                     >
                       {img.title || 'Photo du Restaurant'}
                     </p>
+                    {img.image_url?.startsWith('data:') && (
+                      <span className="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300 font-bold text-[10px]">
+                        Photo lourde
+                      </span>
+                    )}
 
                     <div className="grid grid-cols-2 gap-1.5">
                       <button
@@ -665,6 +681,18 @@ export default function AdminGaleriePage() {
           </div>,
           document.body
         )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteImage)}
+        title="Supprimer cette photo ?"
+        message={`Voulez-vous vraiment supprimer définitivement « ${pendingDeleteImage?.title || 'Photo du Restaurant'} » de la galerie ? Cette action est irréversible.`}
+        confirmLabel="Oui, supprimer"
+        cancelLabel="Non, annuler"
+        tone="danger"
+        busy={busyImageId !== null}
+        onConfirm={confirmDeleteImage}
+        onCancel={() => setPendingDeleteImage(null)}
+      />
     </AdminShell>
   );
 }

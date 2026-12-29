@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { randomBytes } from 'node:crypto';
+import { put } from '@vercel/blob';
 import {
   ensureNeonSchema,
   getMemoryGallery,
@@ -19,10 +21,104 @@ export const runtime = 'nodejs';
 export const revalidate = 0;
 
 const GALLERY_CACHE_TTL_MS = 10000;
+const BLOB_MIGRATION_MAX_BYTES = 5 * 1024 * 1024;
+const MIME_TO_EXT: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp'
+};
+
+let galleryBlobMigrationDone = false;
+let galleryBlobMigrationPromise: Promise<void> | null = null;
+
+/**
+ * Migration automatique et idempotente des anciennes photos Base64 de la galerie vers Vercel Blob.
+ * Ne supprime jamais une photo en cas d'erreur et s'arrête dès qu'il n'y a plus aucune ligne data:image/.
+ */
+async function migrateBase64GalleryToBlob(sql: NonNullable<Awaited<ReturnType<typeof ensureNeonSchema>>>): Promise<void> {
+  if (galleryBlobMigrationDone) return;
+  if (!process.env.BLOB_READ_WRITE_TOKEN || !process.env.BLOB_READ_WRITE_TOKEN.trim()) {
+    return;
+  }
+  if (galleryBlobMigrationPromise) {
+    return galleryBlobMigrationPromise;
+  }
+
+  galleryBlobMigrationPromise = (async () => {
+    try {
+      const legacyRows = (await sql`
+        SELECT id, image_url
+        FROM restaurant_gallery
+        WHERE image_url LIKE 'data:image/%'
+        ORDER BY id ASC
+      `) as Array<{ id: number; image_url: string }>;
+
+      if (legacyRows.length === 0) {
+        galleryBlobMigrationDone = true;
+        return;
+      }
+
+      let allSucceeded = true;
+      let migratedCount = 0;
+
+      for (const row of legacyRows) {
+        const match = /^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/i.exec(
+          row.image_url || ''
+        );
+        if (!match) {
+          allSucceeded = false;
+          continue;
+        }
+        const normalizedMime = match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase();
+        const ext = MIME_TO_EXT[normalizedMime];
+        if (!ext) {
+          allSucceeded = false;
+          continue;
+        }
+        const buffer = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+        if (buffer.length <= 0 || buffer.length > BLOB_MIGRATION_MAX_BYTES) {
+          allSucceeded = false;
+          continue;
+        }
+
+        try {
+          const pathname = `gallery/migrated-${row.id}-${Date.now()}-${randomBytes(3).toString('hex')}.${ext}`;
+          const blob = await put(pathname, buffer, {
+            access: 'public',
+            contentType: normalizedMime
+          });
+          await sql`
+            UPDATE restaurant_gallery
+            SET image_url = ${blob.url}
+            WHERE id = ${row.id} AND image_url LIKE 'data:image/%'
+          `;
+          migratedCount += 1;
+        } catch (uploadErr) {
+          console.error(`Migration Blob échouée pour la photo galerie ID ${row.id}:`, uploadErr);
+          allSucceeded = false;
+        }
+      }
+
+      if (migratedCount > 0) {
+        invalidateGalleryCache();
+      }
+      if (allSucceeded) {
+        galleryBlobMigrationDone = true;
+      }
+    } catch (err) {
+      console.error('Migration Blob galerie error:', err);
+    } finally {
+      galleryBlobMigrationPromise = null;
+    }
+  })();
+
+  return galleryBlobMigrationPromise;
+}
 
 export async function GET() {
   try {
     if (
+      galleryBlobMigrationDone &&
       global._galleryCache &&
       Date.now() - global._galleryCache.ts < GALLERY_CACHE_TTL_MS
     ) {
@@ -37,6 +133,7 @@ export async function GET() {
 
     const sql = await ensureNeonSchema();
     if (sql) {
+      await migrateBase64GalleryToBlob(sql);
       const rows = (await sql`
         SELECT id, title, image_url, display_order, created_at
         FROM restaurant_gallery

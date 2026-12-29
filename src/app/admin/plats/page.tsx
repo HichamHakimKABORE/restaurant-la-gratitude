@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import AdminShell from '@/components/AdminShell';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { formatCFA, useCart } from '@/components/CartContext';
 import { CameraIcon, CloseIcon, PencilIcon } from '@/components/Icons';
 import {
@@ -44,6 +45,7 @@ export default function AdminPlatsPage() {
   };
   const [savingDish, setSavingDish] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [pendingDeleteDish, setPendingDeleteDish] = useState<{ id: number; name: string } | null>(null);
   const [uploadingDishId, setUploadingDishId] = useState<number | null>(null);
   const [togglingModeId, setTogglingModeId] = useState<number | null>(null);
   const [togglingStatusId, setTogglingStatusId] = useState<number | null>(null);
@@ -227,25 +229,34 @@ export default function AdminPlatsPage() {
     }
   };
 
-  const handleDelete = async (id: number, name: string) => {
+  const handleDelete = (id: number, name: string) => {
     if (deletingId !== null) return;
-    if (!confirm(`Supprimer le plat "${name}" ?`)) return;
+    setPendingDeleteDish({ id, name });
+  };
+
+  const confirmDeleteDish = async () => {
+    if (!pendingDeleteDish || deletingId !== null) return;
+    const { id, name } = pendingDeleteDish;
     setDeletingId(id);
     try {
       const res = await fetch(`/api/dishes?id=${id}`, { method: 'DELETE' });
       if (res.status === 401) {
+        setPendingDeleteDish(null);
         showToast('Session expirée. Veuillez vous reconnecter.');
         router.push(`/admin/login?next=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         return;
       }
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        setPendingDeleteDish(null);
         showToast(data.error || 'Suppression impossible.');
         return;
       }
       if (data.dishes) setDishes(data.dishes);
+      setPendingDeleteDish(null);
       showToast(`${name} supprimé`);
     } catch {
+      setPendingDeleteDish(null);
       showToast('Erreur réseau lors de la suppression.');
     } finally {
       setDeletingId(null);
@@ -806,6 +817,18 @@ export default function AdminPlatsPage() {
 
       {/* Rendu de la fenêtre modale dans document.body pour qu'elle s'affiche toujours au centre exact de l'écran */}
       {mounted && modalContent ? createPortal(modalContent, document.body) : null}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteDish)}
+        title="Supprimer ce plat ?"
+        message={`Voulez-vous vraiment supprimer définitivement « ${pendingDeleteDish?.name || ''} » de la carte ? Cette action est irréversible.`}
+        confirmLabel="Oui, supprimer"
+        cancelLabel="Non, annuler"
+        tone="danger"
+        busy={deletingId !== null}
+        onConfirm={confirmDeleteDish}
+        onCancel={() => setPendingDeleteDish(null)}
+      />
     </AdminShell>
   );
 }
